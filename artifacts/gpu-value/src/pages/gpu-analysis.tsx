@@ -2,14 +2,18 @@ import { useParams, Link } from "wouter";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { getGPUBySlug, type GPU } from "@/data/gpus";
+import {
+  getBrandDot,
+  getScoreColor,
+  getScoreBarColor,
+  getScoreTextColor,
+} from "@/lib/hardware-utils";
 import { ArrowLeft, Zap, Calendar, HardDrive, Cpu, Gauge, Award, ShoppingCart } from "lucide-react";
 import { motion } from "framer-motion";
 
 function ScoreBar({ label, score }: { label: string; score: number }) {
-  const color =
-    score >= 90 ? "bg-green-500" : score >= 75 ? "bg-yellow-500" : "bg-red-500";
-  const textColor =
-    score >= 90 ? "text-green-400" : score >= 75 ? "text-yellow-400" : "text-red-400";
+  const color = getScoreBarColor(score);
+  const textColor = getScoreTextColor(score);
 
   return (
     <div>
@@ -107,19 +111,6 @@ export default function GPUAnalysis() {
     );
   }
 
-  const brandDot: Record<string, string> = {
-    NVIDIA: "bg-green-500",
-    AMD: "bg-red-500",
-    Intel: "bg-blue-500",
-  };
-
-  const getScoreColor = (score: number) =>
-    score >= 90
-      ? "bg-green-500/20 text-green-400 border-green-500/30"
-      : score >= 80
-      ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/30"
-      : "bg-red-500/20 text-red-400 border-red-500/30";
-
   return (
     <div className="min-h-screen flex flex-col dark bg-background text-foreground">
       <Navbar />
@@ -141,7 +132,7 @@ export default function GPUAnalysis() {
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${brandDot[gpu.brand] ?? "bg-gray-500"}`} />
+                  <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${getBrandDot(gpu.brand)}`} />
                   <span className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
                     {gpu.brand}
                   </span>

@@ -1,0 +1,93 @@
+Major overnight project: Prepare GPUValue for future expansion.
+
+Do not redesign the website.
+
+Do not remove any existing functionality.
+
+Do not add user accounts, forums, blogs, chat systems, or unrelated features.
+
+Goal:
+
+Transform the project from a GPU-only website into a scalable hardware platform while keeping GPUs as the only public section for now.
+
+Tasks:
+
+1. Architecture Refactor
+
+* Review project structure.
+* Create a scalable architecture that can support:
+    * GPUs
+    * CPUs
+    * RAM
+    * Motherboards
+* Separate reusable components.
+* Reduce duplicated logic.
+
+2. Hardware Database Foundation
+
+* Create a unified hardware data model.
+* Design structures that can support future GPU, CPU, RAM, and motherboard entries.
+* Ensure current GPU functionality remains unchanged.
+
+3. Search Foundation
+
+* Upgrade search architecture to support multiple hardware categories in the future.
+* Keep current GPU search working exactly as it does now.
+
+4. Comparison System Foundation
+
+* Refactor comparison logic so it can later support:
+    * GPU vs GPU
+    * CPU vs CPU
+    * RAM vs RAM
+    * Motherboard vs Motherboard
+
+5. Pricing System Foundation
+
+* Create a reusable pricing architecture.
+* Support:
+    * Used market values
+    * CEX values
+    * MSRP values
+    * Future automated price updates
+
+6. Data Expansion
+
+* Review existing GPU database.
+* Add additional widely-used GPUs where data quality is acceptable.
+* Improve existing entries where needed.
+
+7. Quality Assurance
+
+* Test:
+    * Homepage
+    * Rankings
+    * Search
+    * GPU pages
+    * Deal checker
+    * Compare page
+* Fix any issues discovered.
+
+8. Performance Review
+
+* Improve loading speed.
+* Remove unnecessary code.
+* Simplify complex logic where possible.
+
+FINAL REPORT
+
+Provide:
+
+* Architectural improvements made
+* New reusable systems created
+* Additional GPUs added
+* Bugs fixed
+* Performance improvements
+* Remaining weaknesses
+
+Do not create future plans.
+
+Implement improvements immediately.
+
+Priority:
+Maintain stability while preparing the project for CPU, RAM, and motherboard expansion in the future.

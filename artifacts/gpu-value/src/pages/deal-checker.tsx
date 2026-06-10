@@ -3,6 +3,7 @@ import { useSearch } from "wouter";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { USED_GPUS, checkDeal, type GPU, type DealResult, type DealVerdict } from "@/data/gpus";
+import { getBrandDot } from "@/lib/hardware-utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { TrendingDown, TrendingUp, Minus, ShoppingBag, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
@@ -63,12 +64,6 @@ function DiffIndicator({ diff, pct }: { diff: number; pct: number }) {
     </span>
   );
 }
-
-const getBrandDot = (brand: string) => {
-  if (brand === "NVIDIA") return "bg-green-500";
-  if (brand === "AMD") return "bg-red-500";
-  return "bg-blue-500";
-};
 
 export default function DealChecker() {
   const searchString = useSearch();

@@ -4,9 +4,14 @@ description: Scoring model, search architecture, brand aliases, and data audit d
 ---
 
 ## Search architecture
-- `gpuMatchesQuery(g, rawQuery)` is the single exported matcher in `gpus.ts` — used by both `searchAllGPUs` (Hero) and `gpus.tsx` rankings filter. Never duplicate this logic.
-- Brand aliases: "radeon"→AMD, "geforce"→NVIDIA are handled inside `gpuMatchesQuery`. Add new aliases here only.
-- `searchGPUs` wraps `gpuMatchesQuery` for the full GPU array. `searchAllGPUs` additionally shapes results into `SearchResult`.
+- Core search/matching logic lives in the generic `@/lib/search` (`hardwareMatchesQuery`, `searchHardware`, `GPU_BRAND_ALIASES`) — the multi-hardware foundation. GPU code delegates to it; never reimplement matching in `gpus.ts` or a page.
+- Brand aliases are GPU-category data in `GPU_BRAND_ALIASES` (`radeon`→amd, `geforce`→nvidia, `arc`→intel). Add new GPU aliases there, not inside the generic matcher.
+- `gpuMatchesQuery(g, q)` wraps `hardwareMatchesQuery` passing `GPU_BRAND_ALIASES` + `[g.vram]` as extra searchable field. `searchGPUs` wraps `searchHardware`; `searchAllGPUs` (Hero) shapes results into `SearchResult`.
+
+## Shared hardware foundation
+- `GPU extends BaseHardware` (`@/types/hardware`); shared pricing (`@/lib/pricing` checkDeal), search (`@/lib/search`), and UI utils (`@/lib/hardware-utils`) are category-agnostic so future CPU/RAM/Motherboard reuse them unchanged. GPUs are intentionally the only public category.
+- **Intentional UI-shade deviations that look like DRY violations — do NOT "consolidate":** `GPUCard.tsx` keeps a local `getBrandColor` using `bg-*-600` (shared `getBrandDot` is `bg-*-500`); `Hero.tsx` keeps a local score-text variant with 90/80 thresholds (shared `getScoreTextColor` is 90/75). Both differ deliberately to preserve exact pixel UI. **Why:** task required preserving all existing UI; merging them into the shared utils would silently change colors.
+- Generic `checkDeal(item, price, noun="item")` takes a `noun` so the GPU caller passes `"card"` to keep the original "...if the card is in good condition" wording. Future categories pass their own noun.
 
 ## Scoring model (relative benchmarks, not FPS)
 - Scores (score1080p, score1440p, score4K) are 1–100 relative performance bands, not computed from a formula.

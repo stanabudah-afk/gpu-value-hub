@@ -2,6 +2,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Activity, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
+import { getScoreColor } from "@/lib/hardware-utils";
 
 interface GPUCardProps {
   slug: string;
@@ -13,12 +14,6 @@ interface GPUCardProps {
 }
 
 export function GPUCard({ slug, name, brand, price, score, verdict }: GPUCardProps) {
-  const getScoreColor = (s: number) => {
-    if (s >= 90) return "bg-green-500/20 text-green-400 border-green-500/30";
-    if (s >= 80) return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
-    return "bg-red-500/20 text-red-400 border-red-500/30";
-  };
-
   const getBrandColor = (b: string) => {
     if (b === "NVIDIA") return "bg-green-600";
     if (b === "AMD") return "bg-red-600";

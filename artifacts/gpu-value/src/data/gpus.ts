@@ -1,43 +1,44 @@
-export type Brand = "NVIDIA" | "AMD" | "Intel";
-export type Verdict = "Buy" | "Wait" | "Avoid";
+import type {
+  BaseHardware,
+  Verdict,
+  SearchResultType,
+  SearchResult,
+  DealVerdict,
+  DealResult,
+} from "@/types/hardware";
+import { hardwareMatchesQuery, searchHardware, GPU_BRAND_ALIASES } from "@/lib/search";
+import { checkDeal as checkHardwareDeal } from "@/lib/pricing";
 
-export interface GPU {
-  slug: string;
-  name: string;
+export type Brand = "NVIDIA" | "AMD" | "Intel";
+
+/** Re-exported from the shared hardware type system for backward compatibility. */
+export type { Verdict, SearchResultType, SearchResult, DealVerdict, DealResult };
+
+/**
+ * GPU — the first concrete hardware category built on the shared foundation in
+ * `@/types/hardware`. It carries GPU-specific fields (vram, per-resolution
+ * scores, recommendedPSU) on top of the common hardware shape. Future
+ * categories (CPU, RAM, Motherboard) follow the same pattern and reuse the
+ * shared pricing / search / UI libs without changes.
+ */
+export interface GPU extends BaseHardware {
+  category: "gpu";
   brand: Brand;
-  msrp: number;
-  avgUsedUK: number;
-  cexPrice: number;
   vram: string;
-  releaseYear: number;
-  tdpWatts: number;
   recommendedPSU: number;
   score1080p: number;
   score1440p: number;
   score4K: number;
-  valueScore: number;
-  verdict: Verdict;
-  shortVerdict: string;
-  summaryLines: string[];
-  featured: boolean;
 }
 
 /** Kept for backward compatibility — derived automatically from ALL_GPUS */
 export type UsedGPU = GPU;
 
-export type SearchResultType = "new" | "used";
-
-export interface SearchResult {
-  type: SearchResultType;
-  slug: string;
-  name: string;
-  brand: Brand;
-  valueScore: number;
-  verdict?: Verdict;
-  meta: string;
-}
-
-export const ALL_GPUS: GPU[] = [
+/**
+ * Raw GPU records (without `category`). The shared `category: "gpu"` discriminant
+ * is injected once when building ALL_GPUS, so individual records stay concise.
+ */
+const GPU_DATA: Omit<GPU, "category">[] = [
   // ─── RTX 50 Series ────────────────────────────────────────────────────────
   {
     slug: "rtx-5090",
@@ -113,6 +114,31 @@ export const ALL_GPUS: GPU[] = [
       "Worth buying only if you're in the NVIDIA ecosystem and prices drop closer to MSRP.",
     ],
     featured: true,
+  },
+  {
+    slug: "rtx-5070",
+    name: "RTX 5070",
+    brand: "NVIDIA",
+    msrp: 549,
+    avgUsedUK: 520,
+    cexPrice: 470,
+    vram: "12GB GDDR7",
+    releaseYear: 2025,
+    tdpWatts: 250,
+    recommendedPSU: 700,
+    score1080p: 88,
+    score1440p: 85,
+    score4K: 74,
+    valueScore: 80,
+    verdict: "Wait",
+    shortVerdict: "Strong 1440p card but the RX 9070 offers more for less",
+    summaryLines: [
+      "Excellent 1440p performance with DLSS 4 Multi Frame Generation support.",
+      "12GB GDDR7 is adequate for 1440p but tighter than the 16GB AMD rivals.",
+      "At MSRP it's competitive, but UK street prices push it past the RX 9070.",
+      "A sensible NVIDIA pick for high-refresh 1440p if you value DLSS and ray tracing.",
+    ],
+    featured: false,
   },
   // ─── RX 9000 Series ───────────────────────────────────────────────────────
   {
@@ -193,6 +219,156 @@ export const ALL_GPUS: GPU[] = [
   },
   // ─── RTX 40 Series ────────────────────────────────────────────────────────
   {
+    slug: "rtx-4090",
+    name: "RTX 4090",
+    brand: "NVIDIA",
+    msrp: 1599,
+    avgUsedUK: 1450,
+    cexPrice: 1300,
+    vram: "24GB GDDR6X",
+    releaseYear: 2022,
+    tdpWatts: 450,
+    recommendedPSU: 1000,
+    score1080p: 96,
+    score1440p: 96,
+    score4K: 94,
+    valueScore: 74,
+    verdict: "Wait",
+    shortVerdict: "Still a 4K monster, but used prices stay brutally high",
+    summaryLines: [
+      "Class-leading 4K performance with 24GB VRAM — superb for gaming and creators.",
+      "Held its value extraordinarily well; UK used prices rarely dip below £1,300.",
+      "The RTX 5080 matches or beats it in many titles for less money brand new.",
+      "Only worth it used if you need the 24GB framebuffer for professional workloads.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-4080-super",
+    name: "RTX 4080 Super",
+    brand: "NVIDIA",
+    msrp: 999,
+    avgUsedUK: 740,
+    cexPrice: 660,
+    vram: "16GB GDDR6X",
+    releaseYear: 2024,
+    tdpWatts: 320,
+    recommendedPSU: 850,
+    score1080p: 92,
+    score1440p: 91,
+    score4K: 87,
+    valueScore: 78,
+    verdict: "Wait",
+    shortVerdict: "Excellent 4K card, but the 5080 makes it a tough sell new",
+    summaryLines: [
+      "Superb 4K rasterisation and 16GB VRAM — handles everything at high refresh.",
+      "A modest bump over the original 4080 with a more sensible launch price.",
+      "UK used prices of £700-780 sit awkwardly close to a brand-new RTX 5080.",
+      "Great buy on the used market under £700 for a no-compromise 4K build.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-4080",
+    name: "RTX 4080",
+    brand: "NVIDIA",
+    msrp: 1199,
+    avgUsedUK: 680,
+    cexPrice: 600,
+    vram: "16GB GDDR6X",
+    releaseYear: 2022,
+    tdpWatts: 320,
+    recommendedPSU: 850,
+    score1080p: 91,
+    score1440p: 90,
+    score4K: 85,
+    valueScore: 75,
+    verdict: "Wait",
+    shortVerdict: "Strong 4K performer held back by its original premium pricing",
+    summaryLines: [
+      "Excellent 4K performance with 16GB VRAM and strong DLSS 3 support.",
+      "Almost identical to the 4080 Super in real-world gaming.",
+      "UK used prices of £640-720 make it good value versus the Super at retail.",
+      "A smart used pick under £650 for high-refresh 1440p and 4K gaming.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-4070-ti-super",
+    name: "RTX 4070 Ti Super",
+    brand: "NVIDIA",
+    msrp: 799,
+    avgUsedUK: 540,
+    cexPrice: 480,
+    vram: "16GB GDDR6X",
+    releaseYear: 2024,
+    tdpWatts: 285,
+    recommendedPSU: 750,
+    score1080p: 87,
+    score1440p: 86,
+    score4K: 78,
+    valueScore: 79,
+    verdict: "Wait",
+    shortVerdict: "16GB fixes the Ti's biggest flaw — a solid 1440p/4K card",
+    summaryLines: [
+      "The 16GB framebuffer and wider bus resolve the original 4070 Ti's main weakness.",
+      "Excellent 1440p and very capable 4K performance with DLSS 3.",
+      "UK used prices of £500-580 make it a strong upper-midrange choice.",
+      "Buy under £520 for a future-proof 1440p high-refresh build.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-4070-ti",
+    name: "RTX 4070 Ti",
+    brand: "NVIDIA",
+    msrp: 799,
+    avgUsedUK: 470,
+    cexPrice: 415,
+    vram: "12GB GDDR6X",
+    releaseYear: 2023,
+    tdpWatts: 285,
+    recommendedPSU: 750,
+    score1080p: 85,
+    score1440p: 84,
+    score4K: 75,
+    valueScore: 73,
+    verdict: "Wait",
+    shortVerdict: "Fast at 1440p but 12GB and a narrow bus limit 4K longevity",
+    summaryLines: [
+      "Strong 1440p performance and capable 4K with DLSS 3 frame generation.",
+      "12GB VRAM on a 192-bit bus is the weak point versus the Ti Super.",
+      "UK used prices of £440-500 keep it close to the better-balanced Ti Super.",
+      "Reasonable under £450, but stretch to the 16GB Ti Super if budget allows.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-4070-super",
+    name: "RTX 4070 Super",
+    brand: "NVIDIA",
+    msrp: 599,
+    avgUsedUK: 410,
+    cexPrice: 365,
+    vram: "12GB GDDR6X",
+    releaseYear: 2024,
+    tdpWatts: 220,
+    recommendedPSU: 700,
+    score1080p: 82,
+    score1440p: 80,
+    score4K: 71,
+    valueScore: 78,
+    verdict: "Wait",
+    shortVerdict: "One of the best-balanced 1440p cards of its generation",
+    summaryLines: [
+      "A big step up from the base 4070 — excellent 1440p performance at just 220W.",
+      "12GB GDDR6X with DLSS 3 gives it strong longevity for high-refresh 1440p.",
+      "UK used prices of £380-430 represent solid value for the performance.",
+      "Buy under £400 for a quiet, efficient, capable 1440p gaming card.",
+    ],
+    featured: false,
+  },
+  {
     slug: "rtx-4070",
     name: "RTX 4070",
     brand: "NVIDIA",
@@ -214,6 +390,31 @@ export const ALL_GPUS: GPU[] = [
       "12GB GDDR6X with DLSS 3 support gives it excellent longevity at 1440p.",
       "UK used prices of £280-310 make it close to RX 6800 XT territory.",
       "If you prioritise NVIDIA's ecosystem (DLSS, Broadcast), it's justifiable.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-4060-ti",
+    name: "RTX 4060 Ti",
+    brand: "NVIDIA",
+    msrp: 399,
+    avgUsedUK: 245,
+    cexPrice: 215,
+    vram: "8GB GDDR6",
+    releaseYear: 2023,
+    tdpWatts: 160,
+    recommendedPSU: 550,
+    score1080p: 68,
+    score1440p: 63,
+    score4K: 48,
+    valueScore: 64,
+    verdict: "Wait",
+    shortVerdict: "Efficient 1080p card, but 8GB and pricing disappoint",
+    summaryLines: [
+      "Very efficient at 160W with strong 1080p performance and DLSS 3 support.",
+      "8GB VRAM on a narrow bus holds it back at 1440p and in newer titles.",
+      "UK used prices of £230-260 make it poor value next to the RX 6800.",
+      "Only worth it under £220; the 16GB variant or an RX 6700 XT are smarter picks.",
     ],
     featured: false,
   },
@@ -541,6 +742,82 @@ export const ALL_GPUS: GPU[] = [
       "6GB VRAM is increasingly problematic in 2024 titles — texture streaming issues are common.",
       "At ~£75 used, it's hard to justify over the 2060 Super or RTX 3060 12GB.",
       "If you can find one for under £65, it's passable — but stretch to 8GB options if you can.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-2060-super",
+    name: "RTX 2060 Super",
+    brand: "NVIDIA",
+    msrp: 399,
+    avgUsedUK: 118,
+    cexPrice: 98,
+    vram: "8GB GDDR6",
+    releaseYear: 2019,
+    tdpWatts: 175,
+    recommendedPSU: 600,
+    score1080p: 52,
+    score1440p: 49,
+    score4K: 35,
+    valueScore: 70,
+    verdict: "Wait",
+    shortVerdict: "8GB makes it the 2060 to buy — solid 1080p value",
+    summaryLines: [
+      "The 8GB framebuffer ages far better than the base 2060's 6GB.",
+      "Strong 1080p Ultra and capable 1440p performance with RTX and DLSS support.",
+      "UK used prices of £105-130 make it a sensible budget RTX option.",
+      "Good buy under £110 for a 1080p gaming machine with ray tracing.",
+    ],
+    featured: false,
+  },
+  // ─── GTX 16 Series ────────────────────────────────────────────────────────
+  {
+    slug: "gtx-1660-ti",
+    name: "GTX 1660 Ti",
+    brand: "NVIDIA",
+    msrp: 279,
+    avgUsedUK: 82,
+    cexPrice: 68,
+    vram: "6GB GDDR6",
+    releaseYear: 2019,
+    tdpWatts: 120,
+    recommendedPSU: 450,
+    score1080p: 44,
+    score1440p: 40,
+    score4K: 24,
+    valueScore: 71,
+    verdict: "Wait",
+    shortVerdict: "Efficient 1080p card, but 6GB VRAM limits longevity",
+    summaryLines: [
+      "Strong 1080p performance at just 120W — runs cool and quiet.",
+      "The fastest of the GTX 16 series but lacks ray tracing and DLSS.",
+      "UK used prices of £75-90 make it a dependable budget 1080p option.",
+      "Worth it under £75; the GTX 1660 Super offers nearly the same for less.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "gtx-1660-super",
+    name: "GTX 1660 Super",
+    brand: "NVIDIA",
+    msrp: 229,
+    avgUsedUK: 76,
+    cexPrice: 62,
+    vram: "6GB GDDR6",
+    releaseYear: 2019,
+    tdpWatts: 125,
+    recommendedPSU: 450,
+    score1080p: 42,
+    score1440p: 38,
+    score4K: 22,
+    valueScore: 72,
+    verdict: "Wait",
+    shortVerdict: "The budget 1080p staple of the UK used market",
+    summaryLines: [
+      "Nearly matches the 1660 Ti thanks to faster GDDR6 memory — excellent value.",
+      "A go-to 1080p card for esports and high-settings gaming on a budget.",
+      "Extremely common on eBay UK and Facebook Marketplace at £70-85.",
+      "Hard to beat under £75 for a dedicated 1080p build with low power draw.",
     ],
     featured: false,
   },
@@ -1128,6 +1405,16 @@ export const ALL_GPUS: GPU[] = [
 ];
 
 /**
+ * The complete GPU catalogue. Each raw record is tagged with the shared
+ * `category: "gpu"` discriminant so GPUs slot into the cross-category
+ * hardware type system.
+ */
+export const ALL_GPUS: GPU[] = GPU_DATA.map((g) => ({
+  ...g,
+  category: "gpu" as const,
+}));
+
+/**
  * Derived from ALL_GPUS — GPUs available on the UK used market (pre-2025).
  * Used by the Deal Checker. Sorted by brand then name.
  */
@@ -1144,20 +1431,13 @@ export function getGPUBySlug(slug: string): GPU | undefined {
 
 /**
  * Single-point GPU search matcher.
- * Normalises the query and applies brand aliases ("radeon"→AMD, "geforce"→NVIDIA).
+ * Delegates to the generic `hardwareMatchesQuery` from `@/lib/search`, passing
+ * GPU brand aliases ("radeon"→AMD, "geforce"→NVIDIA, "arc"→Intel) and the
+ * GPU-specific `vram` field as an extra searchable field.
  * Exported so the rankings page can reuse it without duplicating logic.
  */
 export function gpuMatchesQuery(g: GPU, rawQuery: string): boolean {
-  const q = rawQuery.toLowerCase().trim().replace(/[-\s]/g, "");
-  if (!q) return true;
-  const name = g.name.toLowerCase().replace(/[-\s]/g, "");
-  const slug = g.slug.replace(/-/g, "");
-  const vram = g.vram.toLowerCase().replace(/\s/g, "");
-  const brand = g.brand.toLowerCase();
-  if (name.includes(q) || brand.includes(q) || slug.includes(q) || vram.includes(q)) return true;
-  if (q === "radeon" && brand === "amd") return true;
-  if (q === "geforce" && brand === "nvidia") return true;
-  return false;
+  return hardwareMatchesQuery(g, rawQuery, GPU_BRAND_ALIASES, [g.vram]);
 }
 
 /**
@@ -1165,8 +1445,7 @@ export function gpuMatchesQuery(g: GPU, rawQuery: string): boolean {
  * Used by the /gpus rankings page.
  */
 export function searchGPUs(query: string): GPU[] {
-  if (!query.trim()) return ALL_GPUS;
-  return ALL_GPUS.filter((g) => gpuMatchesQuery(g, query));
+  return searchHardware(ALL_GPUS, query, GPU_BRAND_ALIASES, (g) => [g.vram]);
 }
 
 /**
@@ -1183,6 +1462,7 @@ export function searchAllGPUs(query: string): SearchResult[] {
       slug: g.slug,
       name: g.name,
       brand: g.brand,
+      category: g.category,
       valueScore: g.valueScore,
       verdict: g.verdict,
       meta: g.releaseYear < 2025
@@ -1191,53 +1471,11 @@ export function searchAllGPUs(query: string): SearchResult[] {
     }));
 }
 
-export type DealVerdict =
-  | "Excellent Deal"
-  | "Good Deal"
-  | "Fair Price"
-  | "Slightly Overpriced"
-  | "Avoid";
-
-export interface DealResult {
-  verdict: DealVerdict;
-  avgMarketValue: number;
-  difference: number;
-  percentageDiff: number;
-  valueScore: number;
-  recommendation: string;
-}
-
+/**
+ * Evaluates an asking price for a GPU against its UK used market average.
+ * Delegates to the generic `checkDeal` in `@/lib/pricing` — the same engine
+ * future hardware categories (CPU, RAM, Motherboard) will reuse.
+ */
 export function checkDeal(gpu: GPU, askingPrice: number): DealResult {
-  const avg = gpu.avgUsedUK;
-  const difference = askingPrice - avg;
-  const percentageDiff = ((askingPrice - avg) / avg) * 100;
-
-  let verdict: DealVerdict;
-  let recommendation: string;
-
-  if (percentageDiff <= -15) {
-    verdict = "Excellent Deal";
-    recommendation = `This is well below the average UK used price of £${avg}. Snap it up — just make sure to test it thoroughly before completing the sale.`;
-  } else if (percentageDiff <= -5) {
-    verdict = "Good Deal";
-    recommendation = `Priced below market average. A solid buy if the card is in good condition. Check for any warranty remaining or original packaging.`;
-  } else if (percentageDiff <= 5) {
-    verdict = "Fair Price";
-    recommendation = `This is in line with what the ${gpu.name} typically sells for on the UK used market. Negotiate if you can, but it's not unreasonable.`;
-  } else if (percentageDiff <= 20) {
-    verdict = "Slightly Overpriced";
-    recommendation = `The seller is asking more than the going rate. Try negotiating to around £${avg} or look for better-priced listings on eBay UK and Facebook Marketplace.`;
-  } else {
-    verdict = "Avoid";
-    recommendation = `Significantly overpriced. The average UK used price is £${avg}. Walk away and wait for a better deal — they come up regularly on Gumtree, eBay UK, and Facebook Marketplace.`;
-  }
-
-  return {
-    verdict,
-    avgMarketValue: avg,
-    difference,
-    percentageDiff,
-    valueScore: gpu.valueScore,
-    recommendation,
-  };
+  return checkHardwareDeal(gpu, askingPrice, "card");
 }

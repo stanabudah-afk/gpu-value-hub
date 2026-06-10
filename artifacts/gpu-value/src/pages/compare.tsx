@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ALL_GPUS, type GPU } from "@/data/gpus";
+import { getBrandDot, getVerdictBadge } from "@/lib/hardware-utils";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Trophy,
@@ -18,18 +19,6 @@ import {
 function parseVramGB(vram: string): number {
   const m = vram.match(/^(\d+)GB/);
   return m ? parseInt(m[1], 10) : 0;
-}
-
-function brandDot(brand: string) {
-  if (brand === "NVIDIA") return "bg-green-500";
-  if (brand === "AMD") return "bg-red-500";
-  return "bg-blue-500";
-}
-
-function verdictBadge(verdict: GPU["verdict"]) {
-  if (verdict === "Buy") return "text-green-400 bg-green-500/10 border-green-500/30";
-  if (verdict === "Wait") return "text-yellow-400 bg-yellow-500/10 border-yellow-500/30";
-  return "text-red-400 bg-red-500/10 border-red-500/30";
 }
 
 // ─── Row definitions ──────────────────────────────────────────────────────────
@@ -127,7 +116,7 @@ function GPUSelector({
             className="rounded-lg border border-white/10 bg-secondary/40 p-4"
           >
             <div className="flex items-center gap-2 mb-1">
-              <span className={`h-2 w-2 rounded-full shrink-0 ${brandDot(value.brand)}`} />
+              <span className={`h-2 w-2 rounded-full shrink-0 ${getBrandDot(value.brand)}`} />
               <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                 {value.brand}
               </span>
@@ -137,7 +126,7 @@ function GPUSelector({
             </p>
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`text-xs font-bold border rounded px-2 py-0.5 ${verdictBadge(value.verdict)}`}
+                className={`text-xs font-bold border rounded px-2 py-0.5 ${getVerdictBadge(value.verdict)}`}
               >
                 {value.verdict}
               </span>
