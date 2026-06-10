@@ -4,7 +4,7 @@ import { Cpu, Menu, X } from "lucide-react";
 import { useState } from "react";
 
 export function Navbar() {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const scrollToSearch = () => {
@@ -12,7 +12,7 @@ export function Navbar() {
     if (location === "/") {
       document.getElementById("search")?.scrollIntoView({ behavior: "smooth" });
     } else {
-      window.location.href = "/";
+      navigate("/");
     }
   };
 

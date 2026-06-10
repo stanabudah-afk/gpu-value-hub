@@ -1,4 +1,4 @@
-import { Cpu, Github, Twitter, Youtube } from "lucide-react";
+import { Cpu } from "lucide-react";
 import { Link } from "wouter";
 
 export function Footer() {
@@ -18,11 +18,6 @@ export function Footer() {
             <p className="text-muted-foreground mb-6 max-w-sm">
               The command center for serious PC builders. Objective, data-driven hardware verdicts that cut through the marketing noise.
             </p>
-            <div className="flex items-center gap-4 text-muted-foreground">
-              <a href="#" className="hover:text-primary transition-colors"><Twitter className="h-5 w-5" /></a>
-              <a href="#" className="hover:text-primary transition-colors"><Youtube className="h-5 w-5" /></a>
-              <a href="#" className="hover:text-primary transition-colors"><Github className="h-5 w-5" /></a>
-            </div>
           </div>
 
           <div>
@@ -48,9 +43,7 @@ export function Footer() {
             <h4 className="font-semibold mb-4">Company</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link href="/about" className="hover:text-primary transition-colors">About Us</Link></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Methodology</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
+              <li><Link href="/about" className="hover:text-primary transition-colors">Methodology</Link></li>
             </ul>
           </div>
         </div>

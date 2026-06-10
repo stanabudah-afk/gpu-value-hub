@@ -32,5 +32,6 @@ description: Scoring model, search architecture, brand aliases, and data audit d
 - Animation stagger in gpus.tsx capped at `Math.min(i * 0.04, 0.3)` — uncapped caused 1.72s delay for last card.
 - Hero.tsx search: all results are type "new" (→ /gpu/:slug). The "used" type/section was dead code — removed.
 - checkDeal "Slightly Overpriced" target price: show `avg`, not `avg * 1.02`.
+- Rankings page (`gpus.tsx`) "Price" sort uses `gpu.msrp`, NOT `avgUsedUK`. **Why:** `GPUCard` displays `$msrp` (labeled "MSRP"), so sorting by msrp keeps the visible card prices in order; sorting by UK used price would look broken. **How to apply:** if the card is ever changed to show the UK used price, switch the sort field (and the "Sorted by MSRP" subtitles) to `avgUsedUK` in lockstep.
 
 **Why:** These decisions ensure data consistency, prevent future regressions, and document the scoring calibration for future GPU additions.
