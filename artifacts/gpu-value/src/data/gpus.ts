@@ -22,15 +22,8 @@ export interface GPU {
   featured: boolean;
 }
 
-export interface UsedGPU {
-  slug: string;
-  name: string;
-  brand: Brand;
-  vram: string;
-  avgUsedUK: number;
-  cexPrice: number;
-  valueScore: number;
-}
+/** Kept for backward compatibility — derived automatically from ALL_GPUS */
+export type UsedGPU = GPU;
 
 export type SearchResultType = "new" | "used";
 
@@ -40,13 +33,12 @@ export interface SearchResult {
   name: string;
   brand: Brand;
   valueScore: number;
-  /** Only present for type === "new" */
   verdict?: Verdict;
-  /** Short label shown in dropdown */
   meta: string;
 }
 
 export const ALL_GPUS: GPU[] = [
+  // ─── RTX 50 Series ────────────────────────────────────────────────────────
   {
     slug: "rtx-5090",
     name: "RTX 5090",
@@ -122,6 +114,7 @@ export const ALL_GPUS: GPU[] = [
     ],
     featured: true,
   },
+  // ─── RX 9000 Series ───────────────────────────────────────────────────────
   {
     slug: "rx-9070-xt",
     name: "RX 9070 XT",
@@ -172,6 +165,7 @@ export const ALL_GPUS: GPU[] = [
     ],
     featured: true,
   },
+  // ─── Intel Arc ────────────────────────────────────────────────────────────
   {
     slug: "arc-b580",
     name: "Arc B580",
@@ -197,143 +191,1012 @@ export const ALL_GPUS: GPU[] = [
     ],
     featured: true,
   },
-];
-
-export const USED_GPUS: UsedGPU[] = [
+  // ─── RTX 40 Series ────────────────────────────────────────────────────────
   {
-    slug: "rtx-3060",
-    name: "RTX 3060",
+    slug: "rtx-4070",
+    name: "RTX 4070",
     brand: "NVIDIA",
-    vram: "12GB GDDR6",
-    avgUsedUK: 150,
-    cexPrice: 138,
-    valueScore: 74,
-  },
-  {
-    slug: "rtx-3070",
-    name: "RTX 3070",
-    brand: "NVIDIA",
-    vram: "8GB GDDR6",
-    avgUsedUK: 200,
-    cexPrice: 182,
-    valueScore: 71,
+    msrp: 599,
+    avgUsedUK: 295,
+    cexPrice: 265,
+    vram: "12GB GDDR6X",
+    releaseYear: 2023,
+    tdpWatts: 200,
+    recommendedPSU: 650,
+    score1080p: 73,
+    score1440p: 71,
+    score4K: 62,
+    valueScore: 72,
+    verdict: "Wait",
+    shortVerdict: "Efficient 1440p card, but pricing is tight",
+    summaryLines: [
+      "Very efficient 1440p performer — fast, cool, and quiet at just 200W.",
+      "12GB GDDR6X with DLSS 3 support gives it real longevity at 1440p.",
+      "UK used prices of £280-310 make it close to RX 6800 XT territory.",
+      "If you prioritise NVIDIA's ecosystem (DLSS, Broadcast), it's justifiable.",
+    ],
+    featured: false,
   },
   {
     slug: "rtx-4060",
     name: "RTX 4060",
     brand: "NVIDIA",
+    msrp: 299,
+    avgUsedUK: 185,
+    cexPrice: 168,
     vram: "8GB GDDR6",
-    avgUsedUK: 210,
-    cexPrice: 198,
-    valueScore: 69,
+    releaseYear: 2023,
+    tdpWatts: 115,
+    recommendedPSU: 550,
+    score1080p: 61,
+    score1440p: 57,
+    score4K: 42,
+    valueScore: 65,
+    verdict: "Wait",
+    shortVerdict: "Great power efficiency, 8GB VRAM lets it down",
+    summaryLines: [
+      "Remarkably efficient — runs cool and quiet on just 115W.",
+      "8GB GDDR6 is a poor allocation at this price and limits headroom.",
+      "UK used prices of £175-200 compete directly with the faster RTX 3060 Ti.",
+      "The Arc B580 offers 12GB for less — hard to recommend at current prices.",
+    ],
+    featured: false,
   },
+  // ─── RTX 30 Series ────────────────────────────────────────────────────────
   {
-    slug: "rtx-4070",
-    name: "RTX 4070",
+    slug: "rtx-3090-ti",
+    name: "RTX 3090 Ti",
     brand: "NVIDIA",
+    msrp: 1999,
+    avgUsedUK: 590,
+    cexPrice: 510,
+    vram: "24GB GDDR6X",
+    releaseYear: 2022,
+    tdpWatts: 450,
+    recommendedPSU: 1000,
+    score1080p: 86,
+    score1440p: 85,
+    score4K: 82,
+    valueScore: 62,
+    verdict: "Avoid",
+    shortVerdict: "Obscene power draw for modest gains over the 3090",
+    summaryLines: [
+      "Marginal gaming improvements over the RTX 3090 at enormous cost and power.",
+      "450W TDP requires a 1000W+ PSU and generates significant heat.",
+      "UK used prices of £550-630 put it against RTX 4070 Super territory.",
+      "Avoid as a gaming card — the RTX 4070 Super beats it for less money.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-3090",
+    name: "RTX 3090",
+    brand: "NVIDIA",
+    msrp: 1499,
+    avgUsedUK: 440,
+    cexPrice: 375,
+    vram: "24GB GDDR6X",
+    releaseYear: 2020,
+    tdpWatts: 350,
+    recommendedPSU: 850,
+    score1080p: 83,
+    score1440p: 82,
+    score4K: 78,
+    valueScore: 70,
+    verdict: "Wait",
+    shortVerdict: "24GB VRAM is unique, but gaming value is poor",
+    summaryLines: [
+      "The 24GB VRAM makes it irreplaceable for AI, 3D work, and video editing.",
+      "As a pure gaming card it's not meaningfully faster than the RTX 3080.",
+      "UK used prices of £400-480 make it poor value unless you need the VRAM.",
+      "Content creators who game will find this excellent — pure gamers should look elsewhere.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-3080-ti",
+    name: "RTX 3080 Ti",
+    brand: "NVIDIA",
+    msrp: 1199,
+    avgUsedUK: 345,
+    cexPrice: 295,
     vram: "12GB GDDR6X",
-    avgUsedUK: 330,
-    cexPrice: 308,
-    valueScore: 76,
-  },
-  {
-    slug: "rx-6600",
-    name: "RX 6600",
-    brand: "AMD",
-    vram: "8GB GDDR6",
-    avgUsedUK: 110,
-    cexPrice: 98,
+    releaseYear: 2021,
+    tdpWatts: 350,
+    recommendedPSU: 850,
+    score1080p: 84,
+    score1440p: 83,
+    score4K: 80,
     valueScore: 72,
+    verdict: "Wait",
+    shortVerdict: "Excellent specs, but priced high for the used market",
+    summaryLines: [
+      "12GB GDDR6X and exceptional 4K performance — a genuinely powerful card.",
+      "The 12GB VRAM advantage over the 3080 matters more as games get heavier.",
+      "UK used prices of £320-370 are steep compared to what current-gen cards offer.",
+      "At under £300, this becomes a strong buy — worth watching for deals.",
+    ],
+    featured: false,
   },
   {
-    slug: "rx-6700-xt",
-    name: "RX 6700 XT",
-    brand: "AMD",
+    slug: "rtx-3080",
+    name: "RTX 3080",
+    brand: "NVIDIA",
+    msrp: 699,
+    avgUsedUK: 268,
+    cexPrice: 228,
+    vram: "10GB GDDR6X",
+    releaseYear: 2020,
+    tdpWatts: 320,
+    recommendedPSU: 850,
+    score1080p: 79,
+    score1440p: 78,
+    score4K: 74,
+    valueScore: 74,
+    verdict: "Buy",
+    shortVerdict: "Still a 4K powerhouse at a reasonable used price",
+    summaryLines: [
+      "An exceptional 1440p card and capable 4K performer — holds up well in 2024.",
+      "10GB VRAM is acceptable but the 12GB version is worth the small premium if available.",
+      "UK used prices of £250-290 represent solid value for high-refresh 1440p gaming.",
+      "One of the best value propositions in the used UK market for 1440p enthusiasts.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-3070-ti",
+    name: "RTX 3070 Ti",
+    brand: "NVIDIA",
+    msrp: 599,
+    avgUsedUK: 235,
+    cexPrice: 198,
+    vram: "8GB GDDR6X",
+    releaseYear: 2021,
+    tdpWatts: 290,
+    recommendedPSU: 750,
+    score1080p: 74,
+    score1440p: 72,
+    score4K: 63,
+    valueScore: 70,
+    verdict: "Wait",
+    shortVerdict: "Powerful card undermined by 8GB VRAM ceiling",
+    summaryLines: [
+      "High-end 1440p performance with solid 4K capability in most titles.",
+      "GDDR6X bandwidth helps, but 8GB is visibly constraining in modern games.",
+      "UK used prices around £225-250 put it against the RX 6800 XT which has 16GB.",
+      "The RX 6800 XT is a better buy at similar UK used prices.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-3070",
+    name: "RTX 3070",
+    brand: "NVIDIA",
+    msrp: 499,
+    avgUsedUK: 200,
+    cexPrice: 182,
+    vram: "8GB GDDR6",
+    releaseYear: 2020,
+    tdpWatts: 220,
+    recommendedPSU: 650,
+    score1080p: 71,
+    score1440p: 69,
+    score4K: 58,
+    valueScore: 71,
+    verdict: "Wait",
+    shortVerdict: "Strong 1440p performer, 8GB limits its future",
+    summaryLines: [
+      "Excellent 1440p performance — one of the most competent used market cards in its bracket.",
+      "8GB VRAM is a legitimate concern for modern titles at high texture settings.",
+      "UK used prices of £185-215 keep it competitive with the RX 6800 XT.",
+      "Prefer the RX 6800 XT at a similar price for its 16GB advantage.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-3060-ti",
+    name: "RTX 3060 Ti",
+    brand: "NVIDIA",
+    msrp: 399,
+    avgUsedUK: 180,
+    cexPrice: 155,
+    vram: "8GB GDDR6",
+    releaseYear: 2020,
+    tdpWatts: 200,
+    recommendedPSU: 650,
+    score1080p: 66,
+    score1440p: 63,
+    score4K: 50,
+    valueScore: 71,
+    verdict: "Wait",
+    shortVerdict: "Great 1080p but 8GB will limit its lifespan",
+    summaryLines: [
+      "Excellent 1080p performance and manages 1440p well at medium-high settings.",
+      "8GB VRAM is the Achilles heel — some 2024 titles already hit the ceiling.",
+      "UK used prices hover around £170-195; the RTX 3060 12GB is worth comparing.",
+      "A solid buy if you can get it under £160 and game primarily at 1080p.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-3060",
+    name: "RTX 3060",
+    brand: "NVIDIA",
+    msrp: 329,
+    avgUsedUK: 150,
+    cexPrice: 138,
     vram: "12GB GDDR6",
-    avgUsedUK: 165,
-    cexPrice: 152,
+    releaseYear: 2021,
+    tdpWatts: 170,
+    recommendedPSU: 550,
+    score1080p: 58,
+    score1440p: 54,
+    score4K: 38,
+    valueScore: 74,
+    verdict: "Buy",
+    shortVerdict: "12GB VRAM at a budget price — smart 1080p buy",
+    summaryLines: [
+      "The 12GB VRAM is a genuine differentiator — future-proof well above its price bracket.",
+      "Solid 1080p performance and light 1440p capability in most titles.",
+      "UK used prices of £140-165 make it excellent value for a 1080p focused build.",
+      "One of the best used buys in the £150 bracket alongside the RX 6600.",
+    ],
+    featured: false,
+  },
+  // ─── RTX 20 Series ────────────────────────────────────────────────────────
+  {
+    slug: "rtx-2080-ti",
+    name: "RTX 2080 Ti",
+    brand: "NVIDIA",
+    msrp: 999,
+    avgUsedUK: 215,
+    cexPrice: 180,
+    vram: "11GB GDDR6",
+    releaseYear: 2018,
+    tdpWatts: 260,
+    recommendedPSU: 750,
+    score1080p: 73,
+    score1440p: 71,
+    score4K: 61,
+    valueScore: 68,
+    verdict: "Wait",
+    shortVerdict: "Former flagship still performs, but priced wrong",
+    summaryLines: [
+      "Still a legitimately capable GPU at 1440p and even handles 4K.",
+      "11GB VRAM avoids the memory wall plaguing other 20-series cards.",
+      "UK used prices of £200-230 put it against much newer RTX 3080 territory.",
+      "At under £180, it starts making sense — keep checking CEX and eBay UK deals.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-2080",
+    name: "RTX 2080",
+    brand: "NVIDIA",
+    msrp: 699,
+    avgUsedUK: 145,
+    cexPrice: 120,
+    vram: "8GB GDDR6",
+    releaseYear: 2018,
+    tdpWatts: 215,
+    recommendedPSU: 700,
+    score1080p: 61,
+    score1440p: 59,
+    score4K: 48,
+    valueScore: 65,
+    verdict: "Wait",
+    shortVerdict: "Premium 2018 pricing still reflected in used prices",
+    summaryLines: [
+      "Strong 1080p and good 1440p performance, decent ray tracing support.",
+      "8GB VRAM is adequate but starting to show strain in 2024 titles.",
+      "UK used prices of £135-160 are high relative to what the RTX 3060 Ti offers.",
+      "Only consider if you specifically want Turing-era features at 1440p.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-2070",
+    name: "RTX 2070",
+    brand: "NVIDIA",
+    msrp: 499,
+    avgUsedUK: 105,
+    cexPrice: 88,
+    vram: "8GB GDDR6",
+    releaseYear: 2018,
+    tdpWatts: 175,
+    recommendedPSU: 600,
+    score1080p: 54,
+    score1440p: 52,
+    score4K: 41,
+    valueScore: 68,
+    verdict: "Wait",
+    shortVerdict: "Good all-rounder, but check RTX 3060 Ti prices",
+    summaryLines: [
+      "Comfortable 1080p Ultra and solid 1440p at medium-high settings.",
+      "Ray tracing is usable but not impressive at this level.",
+      "At £100-115, it competes closely with the RTX 3060 Ti which performs better.",
+      "The RX 6700 XT offers substantially more at a similar used market price.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rtx-2060",
+    name: "RTX 2060",
+    brand: "NVIDIA",
+    msrp: 349,
+    avgUsedUK: 78,
+    cexPrice: 65,
+    vram: "6GB GDDR6",
+    releaseYear: 2019,
+    tdpWatts: 160,
+    recommendedPSU: 550,
+    score1080p: 45,
+    score1440p: 42,
+    score4K: 29,
+    valueScore: 65,
+    verdict: "Wait",
+    shortVerdict: "Decent 1080p but 6GB VRAM is a real problem",
+    summaryLines: [
+      "Solid ray tracing introduction and good 1080p performance for its era.",
+      "6GB VRAM is increasingly problematic in 2024 titles — texture streaming issues are common.",
+      "At ~£75 used, it's hard to justify over the 2060 Super or RTX 3060 12GB.",
+      "If you can find one for under £65, it's passable — but stretch to 8GB options if you can.",
+    ],
+    featured: false,
+  },
+  // ─── GTX 10 Series ────────────────────────────────────────────────────────
+  {
+    slug: "gtx-1080-ti",
+    name: "GTX 1080 Ti",
+    brand: "NVIDIA",
+    msrp: 699,
+    avgUsedUK: 115,
+    cexPrice: 95,
+    vram: "11GB GDDR5X",
+    releaseYear: 2017,
+    tdpWatts: 250,
+    recommendedPSU: 750,
+    score1080p: 56,
+    score1440p: 51,
+    score4K: 36,
     valueScore: 78,
+    verdict: "Buy",
+    shortVerdict: "Best of the GTX era, remarkable used value",
+    summaryLines: [
+      "Still competitive at 1080p and solid for 1440p — an exceptional used market survivor.",
+      "11GB VRAM avoids the memory wall that kills the 1080 and 1060.",
+      "UK used prices of £100-130 offer genuine value for light 1440p gamers.",
+      "For a budget 1440p build, few cards match it at this price point.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "gtx-1080",
+    name: "GTX 1080",
+    brand: "NVIDIA",
+    msrp: 599,
+    avgUsedUK: 80,
+    cexPrice: 65,
+    vram: "8GB GDDR5X",
+    releaseYear: 2016,
+    tdpWatts: 180,
+    recommendedPSU: 600,
+    score1080p: 47,
+    score1440p: 43,
+    score4K: 27,
+    valueScore: 67,
+    verdict: "Wait",
+    shortVerdict: "Aging flagship, better options exist at this price",
+    summaryLines: [
+      "Still handles 1080p well and manages light 1440p gaming.",
+      "GDDR5X memory bandwidth holds up, but the Pascal architecture is very dated.",
+      "UK used prices of £75-90 put it in competition with RTX cards that offer much more.",
+      "Only worth it at under £70 — check CEX or eBay UK for deals.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "gtx-1070",
+    name: "GTX 1070",
+    brand: "NVIDIA",
+    msrp: 379,
+    avgUsedUK: 58,
+    cexPrice: 48,
+    vram: "8GB GDDR5",
+    releaseYear: 2016,
+    tdpWatts: 150,
+    recommendedPSU: 550,
+    score1080p: 40,
+    score1440p: 36,
+    score4K: 21,
+    valueScore: 68,
+    verdict: "Wait",
+    shortVerdict: "Solid 1080p card, becoming hard to justify",
+    summaryLines: [
+      "Decent 1080p performance and 8GB VRAM gives it more longevity than the 1060.",
+      "Starting to struggle in demanding 2024 titles at medium-high settings.",
+      "Worth around £55-65 on the UK used market — don't pay more.",
+      "GTX 1660 Super at a similar price is substantially faster.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "gtx-1060",
+    name: "GTX 1060",
+    brand: "NVIDIA",
+    msrp: 249,
+    avgUsedUK: 42,
+    cexPrice: 34,
+    vram: "6GB GDDR5",
+    releaseYear: 2016,
+    tdpWatts: 120,
+    recommendedPSU: 450,
+    score1080p: 33,
+    score1440p: 26,
+    score4K: 11,
+    valueScore: 62,
+    verdict: "Wait",
+    shortVerdict: "Budget 1080p, but 6GB VRAM is getting tight",
+    summaryLines: [
+      "Workable for 1080p gaming in older titles but struggling with modern games.",
+      "6GB VRAM causes hitching in newer titles — a significant limitation in 2024.",
+      "At £40-50 on UK used market, only worthwhile if budget is extremely tight.",
+      "An RX 580 at a similar price offers comparable performance with 8GB VRAM.",
+    ],
+    featured: false,
+  },
+  // ─── RX 7000 Series ───────────────────────────────────────────────────────
+  {
+    slug: "rx-7900-xtx",
+    name: "RX 7900 XTX",
+    brand: "AMD",
+    msrp: 999,
+    avgUsedUK: 545,
+    cexPrice: 465,
+    vram: "24GB GDDR6",
+    releaseYear: 2022,
+    tdpWatts: 355,
+    recommendedPSU: 850,
+    score1080p: 91,
+    score1440p: 90,
+    score4K: 87,
+    valueScore: 72,
+    verdict: "Wait",
+    shortVerdict: "AMD's 4K flagship — still powerful but outpaced by RX 9000",
+    summaryLines: [
+      "AMD's finest RDNA 3 card — exceptional 4K performance and 24GB VRAM.",
+      "Significantly faster than the 7900 XT and competes with the RTX 4090 in some tests.",
+      "UK used prices of £510-580 are high, with the RX 9070 XT offering 90%+ performance.",
+      "Compelling for content creators needing GPU VRAM; gamers should consider the RX 9070 XT.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-7900-xt",
+    name: "RX 7900 XT",
+    brand: "AMD",
+    msrp: 899,
+    avgUsedUK: 405,
+    cexPrice: 345,
+    vram: "20GB GDDR6",
+    releaseYear: 2022,
+    tdpWatts: 315,
+    recommendedPSU: 800,
+    score1080p: 85,
+    score1440p: 84,
+    score4K: 80,
+    valueScore: 70,
+    verdict: "Wait",
+    shortVerdict: "20GB VRAM monster but RX 9070 XT undercuts it hard",
+    summaryLines: [
+      "Exceptional 4K performance and 20GB VRAM is unmatched at this price point.",
+      "AMD's RDNA 3 efficiency improvements are real — cooler and quieter than Navi 21.",
+      "UK used prices of £380-430 are significantly undercut by the RX 9070 XT.",
+      "At £350 or under this is worth considering for 4K gaming enthusiasts.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-7800-xt",
+    name: "RX 7800 XT",
+    brand: "AMD",
+    msrp: 499,
+    avgUsedUK: 265,
+    cexPrice: 225,
+    vram: "16GB GDDR6",
+    releaseYear: 2023,
+    tdpWatts: 263,
+    recommendedPSU: 700,
+    score1080p: 74,
+    score1440p: 73,
+    score4K: 64,
+    valueScore: 72,
+    verdict: "Wait",
+    shortVerdict: "Strong 1440p with 16GB but RX 9070 changes the calculus",
+    summaryLines: [
+      "A capable 1440p card with 16GB VRAM — handles most titles at high settings.",
+      "Strong FSR support and solid driver maturity make it dependable day-to-day.",
+      "UK used prices of £250-280 are fair but the RX 9070 offers 25% more speed.",
+      "Good buy at £230 or under for a 1440p focused build.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-7700-xt",
+    name: "RX 7700 XT",
+    brand: "AMD",
+    msrp: 449,
+    avgUsedUK: 220,
+    cexPrice: 185,
+    vram: "12GB GDDR6",
+    releaseYear: 2023,
+    tdpWatts: 245,
+    recommendedPSU: 700,
+    score1080p: 68,
+    score1440p: 65,
+    score4K: 54,
+    valueScore: 70,
+    verdict: "Wait",
+    shortVerdict: "Solid 1440p but outclassed by newer budget cards",
+    summaryLines: [
+      "Competent 1440p performance with 12GB VRAM — respectable RDNA 3 entry.",
+      "Slightly behind the RTX 4060 Ti in most titles but has 4GB more VRAM.",
+      "UK used prices of £200-240 are fair but the Arc B580 offers remarkable value.",
+      "Check if the RX 7800 XT or Arc B580 fit your budget before buying.",
+    ],
+    featured: false,
+  },
+  // ─── RX 6000 Series ───────────────────────────────────────────────────────
+  {
+    slug: "rx-6950-xt",
+    name: "RX 6950 XT",
+    brand: "AMD",
+    msrp: 1099,
+    avgUsedUK: 315,
+    cexPrice: 268,
+    vram: "16GB GDDR6",
+    releaseYear: 2022,
+    tdpWatts: 335,
+    recommendedPSU: 850,
+    score1080p: 80,
+    score1440p: 79,
+    score4K: 74,
+    valueScore: 70,
+    verdict: "Wait",
+    shortVerdict: "AMD's 2022 refresh — powerful but pricey vs. RX 7000",
+    summaryLines: [
+      "The fastest RDNA 2 card — excellent 4K performance with 16GB VRAM.",
+      "Around 5-10% faster than the base 6900 XT but commands a significant premium.",
+      "UK used prices of £300-330 put it against RX 7800 XT territory.",
+      "At £280 or under this is good value; above that, look at RX 7000 series cards.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-6900-xt",
+    name: "RX 6900 XT",
+    brand: "AMD",
+    msrp: 999,
+    avgUsedUK: 275,
+    cexPrice: 235,
+    vram: "16GB GDDR6",
+    releaseYear: 2020,
+    tdpWatts: 300,
+    recommendedPSU: 750,
+    score1080p: 78,
+    score1440p: 77,
+    score4K: 72,
+    valueScore: 72,
+    verdict: "Wait",
+    shortVerdict: "The 6800 XT gets you 95% of this for 25% less",
+    summaryLines: [
+      "AMD's 2020 flagship — still a powerhouse at 1440p and capable at 4K.",
+      "Very close to the 6800 XT in games; the premium rarely pays off.",
+      "UK used prices of £260-290 are harder to justify vs. the 6800 XT.",
+      "Only buy if you find it at £240 or under — otherwise the 6800 XT is smarter.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-6800-xt",
+    name: "RX 6800 XT",
+    brand: "AMD",
+    msrp: 649,
+    avgUsedUK: 198,
+    cexPrice: 168,
+    vram: "16GB GDDR6",
+    releaseYear: 2020,
+    tdpWatts: 300,
+    recommendedPSU: 750,
+    score1080p: 75,
+    score1440p: 74,
+    score4K: 68,
+    valueScore: 76,
+    verdict: "Buy",
+    shortVerdict: "16GB and powerful — one of the best used 1440p cards",
+    summaryLines: [
+      "Exceptional 1440p performance and 16GB VRAM that rivals cards costing £100 more.",
+      "Handles 4K gaming in most titles at high settings — a genuinely future-proof purchase.",
+      "UK used prices of £185-215 represent outstanding value versus current-gen alternatives.",
+      "If you're building a high-end 1440p or entry 4K system on a budget, this is hard to beat.",
+    ],
+    featured: false,
   },
   {
     slug: "rx-6800",
     name: "RX 6800",
     brand: "AMD",
-    vram: "16GB GDDR6",
+    msrp: 579,
     avgUsedUK: 230,
     cexPrice: 212,
-    valueScore: 80,
+    vram: "16GB GDDR6",
+    releaseYear: 2020,
+    tdpWatts: 250,
+    recommendedPSU: 750,
+    score1080p: 71,
+    score1440p: 70,
+    score4K: 63,
+    valueScore: 76,
+    verdict: "Buy",
+    shortVerdict: "16GB and high-end 1440p — exceptional used market value",
+    summaryLines: [
+      "AMD's mid-gen gem — 16GB VRAM and high-end performance at a compelling price.",
+      "Matches and often beats the RTX 3080 at 1440p while consuming 70W less.",
+      "UK used prices of £215-245 make it outstanding value vs. current-gen alternatives.",
+      "One of the best used market buys in the £220-240 bracket.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-6750-xt",
+    name: "RX 6750 XT",
+    brand: "AMD",
+    msrp: 549,
+    avgUsedUK: 162,
+    cexPrice: 135,
+    vram: "12GB GDDR6",
+    releaseYear: 2022,
+    tdpWatts: 250,
+    recommendedPSU: 700,
+    score1080p: 67,
+    score1440p: 65,
+    score4K: 57,
+    valueScore: 73,
+    verdict: "Wait",
+    shortVerdict: "12GB and solid 1440p — check the 6700 XT price gap",
+    summaryLines: [
+      "Capable 1440p card with 12GB VRAM — a strong all-round performer.",
+      "Higher clocks than the 6700 XT give a modest real-world improvement.",
+      "UK used prices of £150-175 keep it close to the 6700 XT — always compare.",
+      "Good value at £145 or under, but the original 6700 XT often undercuts it.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-6700-xt",
+    name: "RX 6700 XT",
+    brand: "AMD",
+    msrp: 479,
+    avgUsedUK: 165,
+    cexPrice: 152,
+    vram: "12GB GDDR6",
+    releaseYear: 2021,
+    tdpWatts: 230,
+    recommendedPSU: 650,
+    score1080p: 63,
+    score1440p: 61,
+    score4K: 51,
+    valueScore: 78,
+    verdict: "Buy",
+    shortVerdict: "12GB 1440p card at a great UK used price",
+    summaryLines: [
+      "One of the best all-round cards for £150-180 on the UK used market.",
+      "12GB GDDR6 VRAM is excellent for 1440p future-proofing.",
+      "Handles 1440p High settings in virtually all titles — a capable all-rounder.",
+      "Consistently available on eBay UK, Facebook Marketplace, and CEX.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-6650-xt",
+    name: "RX 6650 XT",
+    brand: "AMD",
+    msrp: 299,
+    avgUsedUK: 108,
+    cexPrice: 90,
+    vram: "8GB GDDR6",
+    releaseYear: 2022,
+    tdpWatts: 180,
+    recommendedPSU: 550,
+    score1080p: 56,
+    score1440p: 53,
+    score4K: 41,
+    valueScore: 70,
+    verdict: "Wait",
+    shortVerdict: "Slightly faster 6600 XT but the premium is hard to justify",
+    summaryLines: [
+      "Marginal improvement over the RX 6600 XT — around 5-8% faster in practice.",
+      "Higher memory speed helps in memory-limited scenarios at 1440p.",
+      "UK used prices are typically close to the 6600 XT, making the choice about availability.",
+      "A solid 1080p card — target under £95 for good value.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-6600-xt",
+    name: "RX 6600 XT",
+    brand: "AMD",
+    msrp: 379,
+    avgUsedUK: 98,
+    cexPrice: 82,
+    vram: "8GB GDDR6",
+    releaseYear: 2021,
+    tdpWatts: 160,
+    recommendedPSU: 550,
+    score1080p: 54,
+    score1440p: 51,
+    score4K: 38,
+    valueScore: 68,
+    verdict: "Wait",
+    shortVerdict: "Good 1080p card, but check RX 6600 vs XT pricing",
+    summaryLines: [
+      "Sharp 1080p performance with excellent power efficiency at 160W.",
+      "8GB VRAM is adequate for 1080p but limiting for 1440p future-proofing.",
+      "UK used prices of £90-110 make it slightly pricier than it should be.",
+      "The base RX 6600 often undercuts it significantly with similar real-world performance.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-6600",
+    name: "RX 6600",
+    brand: "AMD",
+    msrp: 329,
+    avgUsedUK: 110,
+    cexPrice: 98,
+    vram: "8GB GDDR6",
+    releaseYear: 2021,
+    tdpWatts: 132,
+    recommendedPSU: 500,
+    score1080p: 51,
+    score1440p: 48,
+    score4K: 34,
+    valueScore: 72,
+    verdict: "Buy",
+    shortVerdict: "The go-to 1080p budget card on the UK used market",
+    summaryLines: [
+      "Purpose-built for 1080p — excellent frame rates in most titles at high settings.",
+      "Power efficient at 132W — works great in smaller cases with modest PSUs.",
+      "UK used prices of £100-120 make it the best-value 1080p card in the used market.",
+      "Hard to beat at £110 for a dedicated 1080p gaming machine.",
+    ],
+    featured: false,
+  },
+  // ─── RX 5000 Series ───────────────────────────────────────────────────────
+  {
+    slug: "rx-5700-xt",
+    name: "RX 5700 XT",
+    brand: "AMD",
+    msrp: 399,
+    avgUsedUK: 108,
+    cexPrice: 90,
+    vram: "8GB GDDR6",
+    releaseYear: 2019,
+    tdpWatts: 225,
+    recommendedPSU: 650,
+    score1080p: 53,
+    score1440p: 50,
+    score4K: 34,
+    valueScore: 72,
+    verdict: "Wait",
+    shortVerdict: "A 1440p capable card at a budget used price",
+    summaryLines: [
+      "Strong 1080p and manages 1440p High in most titles — genuinely capable.",
+      "AMD's RDNA 1 architecture ages gracefully with ongoing driver improvements.",
+      "UK used prices of £95-120 make this one of the better value older cards.",
+      "Worth buying under £100 for a 1080p/light 1440p setup on a tight budget.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-5700",
+    name: "RX 5700",
+    brand: "AMD",
+    msrp: 349,
+    avgUsedUK: 88,
+    cexPrice: 73,
+    vram: "8GB GDDR6",
+    releaseYear: 2019,
+    tdpWatts: 180,
+    recommendedPSU: 600,
+    score1080p: 49,
+    score1440p: 46,
+    score4K: 30,
+    valueScore: 68,
+    verdict: "Wait",
+    shortVerdict: "Solid 1440p entry, check for 5700 XT deals first",
+    summaryLines: [
+      "Capable 1080p Ultra and solid 1440p Medium-High — a competent card.",
+      "AMD's drivers have matured significantly since launch — stability is much improved.",
+      "UK used prices of £80-95 make it close to RX 5700 XT territory.",
+      "Always check the RX 5700 XT price first — the gap is usually small.",
+    ],
+    featured: false,
+  },
+  // ─── Vega Series ──────────────────────────────────────────────────────────
+  {
+    slug: "rx-vega-64",
+    name: "RX Vega 64",
+    brand: "AMD",
+    msrp: 499,
+    avgUsedUK: 72,
+    cexPrice: 58,
+    vram: "8GB HBM2",
+    releaseYear: 2017,
+    tdpWatts: 295,
+    recommendedPSU: 750,
+    score1080p: 48,
+    score1440p: 45,
+    score4K: 30,
+    valueScore: 60,
+    verdict: "Wait",
+    shortVerdict: "Former AMD flagship consumed by power draw issues",
+    summaryLines: [
+      "Competitive 1080p and decent 1440p, but 295W TDP demands proper cooling.",
+      "HBM2 provides excellent memory bandwidth but the card runs extremely hot.",
+      "At £65-80 on UK used market, it's expensive for what you get vs. newer cards.",
+      "Avoid unless priced under £60 with confirmed thermal health.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-vega-56",
+    name: "RX Vega 56",
+    brand: "AMD",
+    msrp: 399,
+    avgUsedUK: 60,
+    cexPrice: 48,
+    vram: "8GB HBM2",
+    releaseYear: 2017,
+    tdpWatts: 210,
+    recommendedPSU: 700,
+    score1080p: 43,
+    score1440p: 40,
+    score4K: 25,
+    valueScore: 62,
+    verdict: "Wait",
+    shortVerdict: "Power-hungry and aging — better options at this price",
+    summaryLines: [
+      "HBM2 memory gives good bandwidth but the GPU runs very hot and loud.",
+      "Performance comparable to a GTX 1080 but at much higher power draw.",
+      "UK used prices of £55-70 make it poor value vs. newer options.",
+      "Only worth it under £50 — the RX 5700 or GTX 1080 Ti offer better deals.",
+    ],
+    featured: false,
+  },
+  // ─── RX 500 Series ────────────────────────────────────────────────────────
+  {
+    slug: "rx-580",
+    name: "RX 580",
+    brand: "AMD",
+    msrp: 229,
+    avgUsedUK: 45,
+    cexPrice: 36,
+    vram: "8GB GDDR5",
+    releaseYear: 2017,
+    tdpWatts: 185,
+    recommendedPSU: 600,
+    score1080p: 38,
+    score1440p: 31,
+    score4K: 13,
+    valueScore: 68,
+    verdict: "Wait",
+    shortVerdict: "Budget 1080p workhorse — check the price carefully",
+    summaryLines: [
+      "Still a capable 1080p card at medium-high settings in most titles.",
+      "8GB GDDR5 gives it better longevity than NVIDIA's budget cards of the same era.",
+      "Very common on UK used market (eBay, Facebook Marketplace) — prices from £40-55.",
+      "A genuine budget option if you need a working GPU under £50.",
+    ],
+    featured: false,
+  },
+  {
+    slug: "rx-570",
+    name: "RX 570",
+    brand: "AMD",
+    msrp: 169,
+    avgUsedUK: 28,
+    cexPrice: 22,
+    vram: "4GB GDDR5",
+    releaseYear: 2017,
+    tdpWatts: 150,
+    recommendedPSU: 500,
+    score1080p: 31,
+    score1440p: 25,
+    score4K: 10,
+    valueScore: 48,
+    verdict: "Avoid",
+    shortVerdict: "Too old and 4GB VRAM is a major problem now",
+    summaryLines: [
+      "Barely manages 1080p medium in modern titles — 4GB VRAM causes crashes.",
+      "Only viable for older games or as an emergency stop-gap solution.",
+      "At £25-35 on UK used market, an RX 580 8GB at £45 is far better value.",
+      "Not recommended for any modern gaming use case.",
+    ],
+    featured: false,
   },
 ];
+
+/**
+ * Derived from ALL_GPUS — GPUs available on the UK used market (pre-2025).
+ * Used by the Deal Checker. Sorted by brand then name.
+ */
+export const USED_GPUS: GPU[] = ALL_GPUS
+  .filter((g) => g.releaseYear < 2025)
+  .sort((a, b) => {
+    if (a.brand !== b.brand) return a.brand.localeCompare(b.brand);
+    return a.name.localeCompare(b.name);
+  });
 
 export function getGPUBySlug(slug: string): GPU | undefined {
   return ALL_GPUS.find((g) => g.slug === slug);
 }
 
-export function getUsedGPUBySlug(slug: string): UsedGPU | undefined {
+export function getUsedGPUBySlug(slug: string): GPU | undefined {
   return USED_GPUS.find((g) => g.slug === slug);
 }
 
 /**
- * Searches ALL_GPUS only (new/current-gen cards).
+ * Searches ALL_GPUS (covers every card in the database).
  * Used by the /gpus rankings page.
  */
 export function searchGPUs(query: string): GPU[] {
-  const q = query.toLowerCase().trim();
+  const q = query.toLowerCase().trim().replace(/[-\s]/g, "");
   if (!q) return ALL_GPUS;
-  return ALL_GPUS.filter(
-    (g) =>
-      g.name.toLowerCase().includes(q) ||
+  return ALL_GPUS.filter((g) => {
+    const name = g.name.toLowerCase().replace(/[-\s]/g, "");
+    const slug = g.slug.replace(/-/g, "");
+    const vram = g.vram.toLowerCase().replace(/\s/g, "");
+    return (
+      name.includes(q) ||
       g.brand.toLowerCase().includes(q) ||
-      g.slug.includes(q)
-  );
+      slug.includes(q) ||
+      vram.includes(q)
+    );
+  });
 }
 
 /**
- * Searches both ALL_GPUS and USED_GPUS and returns typed results.
- * Used by the homepage search bar so users can find any GPU.
+ * Unified search across all GPUs.
+ * Used by the homepage search bar.
  */
 export function searchAllGPUs(query: string): SearchResult[] {
-  const q = query.toLowerCase().trim();
+  const q = query.toLowerCase().trim().replace(/[-\s]/g, "");
   if (!q) return [];
 
-  const matches: SearchResult[] = [];
-
-  for (const g of ALL_GPUS) {
-    if (
-      g.name.toLowerCase().includes(q) ||
-      g.brand.toLowerCase().includes(q) ||
-      g.slug.includes(q)
-    ) {
-      matches.push({
-        type: "new",
-        slug: g.slug,
-        name: g.name,
-        brand: g.brand,
-        valueScore: g.valueScore,
-        verdict: g.verdict,
-        meta: `$${g.msrp} MSRP`,
-      });
-    }
-  }
-
-  for (const g of USED_GPUS) {
-    if (
-      g.name.toLowerCase().includes(q) ||
-      g.brand.toLowerCase().includes(q) ||
-      g.slug.includes(q)
-    ) {
-      matches.push({
-        type: "used",
-        slug: g.slug,
-        name: g.name,
-        brand: g.brand,
-        valueScore: g.valueScore,
-        meta: `Used · ~£${g.avgUsedUK}`,
-      });
-    }
-  }
-
-  return matches;
+  return ALL_GPUS
+    .filter((g) => {
+      const name = g.name.toLowerCase().replace(/[-\s]/g, "");
+      const slug = g.slug.replace(/-/g, "");
+      const vram = g.vram.toLowerCase().replace(/\s/g, "");
+      return (
+        name.includes(q) ||
+        g.brand.toLowerCase().includes(q) ||
+        slug.includes(q) ||
+        vram.includes(q)
+      );
+    })
+    .map((g) => ({
+      type: "new" as SearchResultType,
+      slug: g.slug,
+      name: g.name,
+      brand: g.brand,
+      valueScore: g.valueScore,
+      verdict: g.verdict,
+      meta: g.releaseYear < 2025
+        ? `Used ~£${g.avgUsedUK} · CEX ~£${g.cexPrice}`
+        : `$${g.msrp} MSRP`,
+    }));
 }
 
 export type DealVerdict =
@@ -352,7 +1215,7 @@ export interface DealResult {
   recommendation: string;
 }
 
-export function checkDeal(gpu: UsedGPU, askingPrice: number): DealResult {
+export function checkDeal(gpu: GPU, askingPrice: number): DealResult {
   const avg = gpu.avgUsedUK;
   const difference = askingPrice - avg;
   const percentageDiff = ((askingPrice - avg) / avg) * 100;
@@ -371,10 +1234,10 @@ export function checkDeal(gpu: UsedGPU, askingPrice: number): DealResult {
     recommendation = `This is in line with what the ${gpu.name} typically sells for on the UK used market. Negotiate if you can, but it's not unreasonable.`;
   } else if (percentageDiff <= 20) {
     verdict = "Slightly Overpriced";
-    recommendation = `The seller is asking more than the going rate. Try negotiating down to around £${Math.round(avg * 1.02)} or look for better-priced listings.`;
+    recommendation = `The seller is asking more than the going rate. Try negotiating down to around £${Math.round(avg * 1.02)} or look for better-priced listings on eBay UK or Facebook Marketplace.`;
   } else {
     verdict = "Avoid";
-    recommendation = `Significantly overpriced. The average UK used price is £${avg}. Walk away and wait for a better deal — they come up regularly.`;
+    recommendation = `Significantly overpriced. The average UK used price is £${avg}. Walk away and wait for a better deal — they come up regularly on Gumtree, eBay UK, and Facebook Marketplace.`;
   }
 
   return {

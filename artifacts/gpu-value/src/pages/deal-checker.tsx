@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useSearch } from "wouter";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { USED_GPUS, checkDeal, type UsedGPU, type DealResult, type DealVerdict } from "@/data/gpus";
+import { USED_GPUS, checkDeal, type GPU, type DealResult, type DealVerdict } from "@/data/gpus";
 import { motion, AnimatePresence } from "framer-motion";
 import { TrendingDown, TrendingUp, Minus, ShoppingBag, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
@@ -75,7 +75,7 @@ export default function DealChecker() {
   const params = new URLSearchParams(searchString);
   const preselectedSlug = params.get("gpu") ?? "";
 
-  const [selectedGPU, setSelectedGPU] = useState<UsedGPU | null>(null);
+  const [selectedGPU, setSelectedGPU] = useState<GPU | null>(null);
   const [priceInput, setPriceInput] = useState("");
   const [result, setResult] = useState<DealResult | null>(null);
   const [inputError, setInputError] = useState("");
@@ -158,20 +158,19 @@ export default function DealChecker() {
                     className="w-full rounded-lg border border-white/10 bg-background px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors"
                   >
                     <option value="" disabled>Choose a GPU...</option>
-                    <optgroup label="NVIDIA">
-                      {USED_GPUS.filter((g) => g.brand === "NVIDIA").map((gpu) => (
-                        <option key={gpu.slug} value={gpu.slug}>
-                          {gpu.name} — {gpu.vram}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="AMD">
-                      {USED_GPUS.filter((g) => g.brand === "AMD").map((gpu) => (
-                        <option key={gpu.slug} value={gpu.slug}>
-                          {gpu.name} — {gpu.vram}
-                        </option>
-                      ))}
-                    </optgroup>
+                    {(["AMD", "Intel", "NVIDIA"] as const).map((brand) => {
+                      const gpus = USED_GPUS.filter((g) => g.brand === brand);
+                      if (gpus.length === 0) return null;
+                      return (
+                        <optgroup key={brand} label={brand}>
+                          {gpus.map((gpu) => (
+                            <option key={gpu.slug} value={gpu.slug}>
+                              {gpu.name} — {gpu.vram}
+                            </option>
+                          ))}
+                        </optgroup>
+                      );
+                    })}
                   </select>
                 </div>
 
