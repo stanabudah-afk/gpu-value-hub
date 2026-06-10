@@ -9,19 +9,14 @@ import { BASE_MARKET } from "@/lib/currency";
 import { buildComparison, type Side } from "@/lib/compare-engine";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Cpu } from "lucide-react";
+import { GpuCombobox } from "@/components/compare/GpuCombobox";
+import { pushRecentCompare } from "@/lib/recent-compare";
 import { BattleHero } from "@/components/compare/BattleHero";
 import { WinnerDashboard } from "@/components/compare/WinnerDashboard";
 import { CategoryBattles } from "@/components/compare/CategoryBattles";
 import { BuyerRecommendations } from "@/components/compare/BuyerRecommendations";
 import { UpgradeVerdict } from "@/components/compare/UpgradeVerdict";
 import { FullSpecTable } from "@/components/compare/FullSpecTable";
-
-// GPU list sorted: brand alpha, then newest first
-const SORTED_GPUS = [...ALL_GPUS].sort((a, b) => {
-  if (a.brand !== b.brand) return a.brand.localeCompare(b.brand);
-  if (a.releaseYear !== b.releaseYear) return b.releaseYear - a.releaseYear;
-  return a.name.localeCompare(b.name);
-});
 
 // ─── GPU Selector ─────────────────────────────────────────────────────────────
 
@@ -42,31 +37,12 @@ function GPUSelector({
       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
         {label}
       </p>
-      <select
-        value={value?.slug ?? ""}
-        onChange={(e) => {
-          const gpu = ALL_GPUS.find((g) => g.slug === e.target.value) ?? null;
-          onChange(gpu);
-        }}
-        className="w-full rounded-lg border border-white/10 bg-background px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors text-sm"
-      >
-        <option value="">Choose a GPU...</option>
-        {(["AMD", "Intel", "NVIDIA"] as const).map((brand) => {
-          const gpus = SORTED_GPUS.filter(
-            (g) => g.brand === brand && g.slug !== excludeSlug,
-          );
-          if (gpus.length === 0) return null;
-          return (
-            <optgroup key={brand} label={brand}>
-              {gpus.map((g) => (
-                <option key={g.slug} value={g.slug}>
-                  {g.name} ({g.releaseYear}) — {g.vram}
-                </option>
-              ))}
-            </optgroup>
-          );
-        })}
-      </select>
+      <GpuCombobox
+        value={value}
+        onChange={onChange}
+        excludeSlug={excludeSlug}
+        ariaLabel={label}
+      />
 
       <AnimatePresence mode="wait">
         {value ? (
@@ -179,6 +155,11 @@ export default function ComparePage() {
       ? `${window.location.pathname}?${qs}`
       : window.location.pathname;
     window.history.replaceState({}, "", newUrl);
+  }, [gpuA, gpuB]);
+
+  // Record completed pairs so the selectors can surface them on focus.
+  useEffect(() => {
+    if (gpuA && gpuB) pushRecentCompare([gpuA.slug, gpuB.slug]);
   }, [gpuA, gpuB]);
 
   const both = gpuA !== null && gpuB !== null;
