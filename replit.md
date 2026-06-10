@@ -22,7 +22,9 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Main app artifact: `artifacts/gpu-value/` (React + Vite + wouter, dark theme, served at `/`).
+- Currency system: `src/lib/currency.ts` (conversion + formatting), `src/contexts/CurrencyContext.tsx` (`useCurrency` hook + provider), `src/components/CurrencySelector.tsx` (navbar £/$/€ control).
+- GPU data + deal engine: `src/data/gpus.ts`; generic pricing in `src/lib/pricing.ts`.
 
 ## Architecture decisions
 
@@ -38,7 +40,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Stored GPU prices use MIXED base currencies: `msrp` is USD; `avgUsedUK` and `cexPrice` are GBP. Convert at display time only (via `useCurrency().format(amount, base)`) — never normalize the stored data, and never sort/compare on converted values (use raw fields).
+- Do not change GPU scores, rankings order, or Intel Arc calibration when touching pricing — they are deliberately calibrated (see `.agents/memory/gpu-data-conventions.md`).
 
 ## Pointers
 

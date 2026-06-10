@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Activity, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { getScoreColor } from "@/lib/hardware-utils";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import { BASE_MSRP } from "@/lib/currency";
 
 interface GPUCardProps {
   slug: string;
@@ -14,6 +16,7 @@ interface GPUCardProps {
 }
 
 export function GPUCard({ slug, name, brand, price, score, verdict }: GPUCardProps) {
+  const { format } = useCurrency();
   const getBrandColor = (b: string) => {
     if (b === "NVIDIA") return "bg-green-600";
     if (b === "AMD") return "bg-red-600";
@@ -40,7 +43,7 @@ export function GPUCard({ slug, name, brand, price, score, verdict }: GPUCardPro
       </CardHeader>
       <CardContent className="p-5 flex-1">
         <div className="mb-4">
-          <span className="text-3xl font-extrabold text-foreground">${price}</span>
+          <span className="text-3xl font-extrabold text-foreground">{format(price, BASE_MSRP)}</span>
           <span className="text-sm text-muted-foreground ml-1">MSRP</span>
         </div>
         <div className="flex items-start gap-2 rounded-md bg-background/50 p-3 border border-white/5">

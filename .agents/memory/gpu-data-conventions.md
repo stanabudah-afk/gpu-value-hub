@@ -32,6 +32,14 @@ description: Scoring model, search architecture, brand aliases, and data audit d
 - Animation stagger in gpus.tsx capped at `Math.min(i * 0.04, 0.3)` — uncapped caused 1.72s delay for last card.
 - Hero.tsx search: all results are type "new" (→ /gpu/:slug). The "used" type/section was dead code — removed.
 - checkDeal "Slightly Overpriced" target price: show `avg`, not `avg * 1.02`.
-- Rankings page (`gpus.tsx`) "Price" sort uses `gpu.msrp`, NOT `avgUsedUK`. **Why:** `GPUCard` displays `$msrp` (labeled "MSRP"), so sorting by msrp keeps the visible card prices in order; sorting by UK used price would look broken. **How to apply:** if the card is ever changed to show the UK used price, switch the sort field (and the "Sorted by MSRP" subtitles) to `avgUsedUK` in lockstep.
+- Rankings page (`gpus.tsx`) "Price" sort uses `gpu.msrp`, NOT `avgUsedUK`. **Why:** `GPUCard` displays MSRP, so sorting by msrp keeps the visible card prices in order; sorting by UK used price would look broken. **How to apply:** if the card is ever changed to show the UK used price, switch the sort field (and the "Sorted by MSRP" subtitles) to `avgUsedUK` in lockstep.
+
+## Currency display (multi-currency GBP/USD/EUR)
+- **Stored prices use MIXED base currencies — never normalize the data:** `gpu.msrp` is USD; `gpu.avgUsedUK` and `gpu.cexPrice` are GBP. Constants `BASE_MSRP`/`BASE_MARKET` in `@/lib/currency` encode this. **Why:** msrp is a USD launch price while avgUsedUK/cexPrice are GBP market facts; rewriting ~100 records to one base risks touching value-score inputs (forbidden) for zero display benefit.
+- Conversion happens at DISPLAY time ONLY, via `useCurrency()` (`@/contexts/CurrencyContext`): `format(amount, base)` converts base→active currency, rounds, prefixes symbol. Every displayed price MUST route through it. Sort/winner/`numeric()` logic stays on RAW stored values (conversion is monotonic, so order is unaffected).
+- Adding a currency = one entry each in `CURRENCIES`, `USD_RATES`, `CURRENCY_ORDER`. Rates are static (1 USD = N), approximate by design.
+- Persistence: localStorage key `gpuvalue:currency` (validated via `isCurrencyCode`, default GBP), wrapped in try/catch.
+- Deal-checker input is entered in the ACTIVE currency, then converted to GBP for the GBP-based `checkDeal` engine + the £5000 sanity cap. `checkDeal` takes an optional `formatPrice` (default `£`) so its recommendation string shows the active currency.
+- **Known non-converted strings (intentional):** `summaryLines` prose and `searchAllGPUs` `meta` keep hardcoded £/$. The prose is factual UK-market commentary; `meta` is dead for display (Hero never renders it). If a future UI renders `meta`, route it through the formatter.
 
 **Why:** These decisions ensure data consistency, prevent future regressions, and document the scoring calibration for future GPU additions.

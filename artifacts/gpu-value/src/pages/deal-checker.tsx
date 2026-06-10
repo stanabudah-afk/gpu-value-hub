@@ -4,6 +4,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { USED_GPUS, checkDeal, type GPU, type DealResult, type DealVerdict } from "@/data/gpus";
 import { getBrandDot } from "@/lib/hardware-utils";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import { convertCurrency, BASE_MARKET } from "@/lib/currency";
 import { motion, AnimatePresence } from "framer-motion";
 import { TrendingDown, TrendingUp, Minus, ShoppingBag, AlertTriangle, CheckCircle2, Info } from "lucide-react";
 
@@ -32,14 +34,15 @@ function verdictStyle(verdict: DealVerdict): string {
   }
 }
 
-function formatDifference(diff: number): string {
-  if (diff === 0) return "£0";
-  if (diff > 0) return `+£${diff.toFixed(2).replace(/\.00$/, "")}`;
-  return `-£${Math.abs(diff).toFixed(2).replace(/\.00$/, "")}`;
+function formatDifference(diff: number, symbol: string): string {
+  if (diff === 0) return `${symbol}0`;
+  const abs = Math.abs(diff).toLocaleString("en-US");
+  return diff > 0 ? `+${symbol}${abs}` : `-${symbol}${abs}`;
 }
 
-function DiffIndicator({ diff, pct }: { diff: number; pct: number }) {
+function DiffIndicator({ diff, pct, symbol }: { diff: number; pct: number; symbol: string }) {
   const absPct = Math.abs(pct);
+  const absVal = Math.abs(diff).toLocaleString("en-US");
 
   if (absPct <= 2) {
     return (
@@ -53,14 +56,14 @@ function DiffIndicator({ diff, pct }: { diff: number; pct: number }) {
     return (
       <span className="inline-flex items-center gap-1.5 text-green-400 font-semibold">
         <TrendingDown className="h-4 w-4 shrink-0" />
-        £{Math.abs(diff).toFixed(2).replace(/\.00$/, "")} below market average ({absPct.toFixed(1)}% under)
+        {symbol}{absVal} below market average ({absPct.toFixed(1)}% under)
       </span>
     );
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-red-400 font-semibold">
       <TrendingUp className="h-4 w-4 shrink-0" />
-      £{diff.toFixed(2).replace(/\.00$/, "")} above market average ({absPct.toFixed(1)}% over)
+      {symbol}{absVal} above market average ({absPct.toFixed(1)}% over)
     </span>
   );
 }
@@ -69,6 +72,8 @@ export default function DealChecker() {
   const searchString = useSearch();
   const params = new URLSearchParams(searchString);
   const preselectedSlug = params.get("gpu") ?? "";
+
+  const { currency, symbol, format, convert } = useCurrency();
 
   const [selectedGPU, setSelectedGPU] = useState<GPU | null>(null);
   const [priceInput, setPriceInput] = useState("");
@@ -81,6 +86,12 @@ export default function DealChecker() {
       setSelectedGPU(gpu);
     }
   }, [preselectedSlug]);
+
+  // Clear a stale verdict when the display currency changes — the entered price
+  // is interpreted in the active currency, so a previous result no longer applies.
+  useEffect(() => {
+    setResult(null);
+  }, [currency]);
 
   const handleGPUChange = (slug: string) => {
     const gpu = USED_GPUS.find((g) => g.slug === slug) ?? null;
@@ -101,14 +112,17 @@ export default function DealChecker() {
     }
     const price = parseFloat(priceInput);
     if (isNaN(price) || price <= 0) {
-      setInputError("Enter a valid price greater than £0.");
+      setInputError(`Enter a valid price greater than ${symbol}0.`);
       return;
     }
-    if (price > 5000) {
+    // The input is in the active display currency; convert to GBP (the base the
+    // deal engine and market data use) for the verdict and the sanity cap.
+    const priceGbp = convertCurrency(price, currency, BASE_MARKET);
+    if (priceGbp > 5000) {
       setInputError("Price seems unusually high. Please double-check.");
       return;
     }
-    setResult(checkDeal(selectedGPU, price));
+    setResult(checkDeal(selectedGPU, priceGbp, (n) => format(n, BASE_MARKET)));
   };
 
   const handleReset = () => {
@@ -117,6 +131,12 @@ export default function DealChecker() {
     setResult(null);
     setInputError("");
   };
+
+  // Display values for the price breakdown — computed in the active currency so
+  // the three figures (paid / market / difference) stay arithmetically consistent.
+  const paidDisplay = priceInput ? Math.round(parseFloat(priceInput)) : 0;
+  const marketDisplay = selectedGPU ? convert(selectedGPU.avgUsedUK, BASE_MARKET) : 0;
+  const diffDisplay = paidDisplay - marketDisplay;
 
   return (
     <div className="min-h-screen flex flex-col dark bg-background text-foreground">
@@ -186,7 +206,7 @@ export default function DealChecker() {
                       </div>
                       <div className="text-right shrink-0">
                         <p className="text-xs text-muted-foreground leading-none mb-0.5">Avg used UK</p>
-                        <p className="font-bold text-primary">£{selectedGPU.avgUsedUK}</p>
+                        <p className="font-bold text-primary">{format(selectedGPU.avgUsedUK, BASE_MARKET)}</p>
                       </div>
                     </motion.div>
                   )}
@@ -194,10 +214,10 @@ export default function DealChecker() {
 
                 <div>
                   <label htmlFor="price-input" className="block text-xs font-semibold mb-2 text-muted-foreground uppercase tracking-widest">
-                    Step 2 — Enter asking price (£)
+                    Step 2 — Enter asking price ({symbol})
                   </label>
                   <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-bold select-none">£</span>
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-bold select-none">{symbol}</span>
                     <input
                       id="price-input"
                       type="number"
@@ -210,7 +230,7 @@ export default function DealChecker() {
                       onKeyDown={(e) => e.key === "Enter" && handleCheck()}
                       placeholder="e.g. 185"
                       min={1}
-                      max={5000}
+                      max={8000}
                       step={1}
                       className="w-full rounded-lg border border-white/10 bg-background pl-8 pr-4 py-3.5 text-foreground text-lg font-bold focus:outline-none focus:ring-2 focus:ring-primary transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
@@ -255,17 +275,17 @@ export default function DealChecker() {
                     <div className="grid grid-cols-2 gap-3 mb-4">
                       <div className="rounded-lg bg-background/50 border border-white/5 p-4">
                         <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">You're Paying</p>
-                        <p className="text-2xl font-black">£{parseFloat(priceInput).toFixed(0)}</p>
+                        <p className="text-2xl font-black">{format(parseFloat(priceInput), currency)}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">asking price</p>
                       </div>
                       <div className="rounded-lg bg-background/50 border border-white/5 p-4">
                         <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Market Average</p>
-                        <p className="text-2xl font-black">£{result.avgMarketValue}</p>
+                        <p className="text-2xl font-black">{format(result.avgMarketValue, BASE_MARKET)}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">UK used market</p>
                       </div>
                       <div className="rounded-lg bg-background/50 border border-white/5 p-4">
                         <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">CEX Trade-In</p>
-                        <p className="text-2xl font-black">£{selectedGPU.cexPrice}</p>
+                        <p className="text-2xl font-black">{format(selectedGPU.cexPrice, BASE_MARKET)}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">typical CEX price</p>
                       </div>
                       <div className="rounded-lg bg-background/50 border border-white/5 p-4">
@@ -278,9 +298,9 @@ export default function DealChecker() {
                     <div className="rounded-lg bg-background/40 border border-white/5 p-3.5 mb-4">
                       <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1.5">vs Market Average</p>
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                        <DiffIndicator diff={result.difference} pct={result.percentageDiff} />
+                        <DiffIndicator diff={diffDisplay} pct={result.percentageDiff} symbol={symbol} />
                         <span className="text-sm font-bold tabular-nums text-muted-foreground">
-                          {formatDifference(result.difference)}
+                          {formatDifference(diffDisplay, symbol)}
                         </span>
                       </div>
                     </div>

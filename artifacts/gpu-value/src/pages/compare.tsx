@@ -5,6 +5,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ALL_GPUS, type GPU } from "@/data/gpus";
 import { getBrandDot, getVerdictBadge } from "@/lib/hardware-utils";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import { BASE_MSRP, BASE_MARKET, type CurrencyCode } from "@/lib/currency";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Trophy,
@@ -23,18 +25,21 @@ function parseVramGB(vram: string): number {
 
 // ─── Row definitions ──────────────────────────────────────────────────────────
 
+/** Converts an amount from its base currency into the active display currency. */
+type PriceFormatter = (amount: number, base: CurrencyCode) => string;
+
 interface RowDef {
   label: string;
-  format: (g: GPU) => string;
+  format: (g: GPU, fmt: PriceFormatter) => string;
   numeric: (g: GPU) => number;
   higherIsBetter: boolean;
   section: "price" | "specs" | "performance";
 }
 
 const ROW_DEFS: RowDef[] = [
-  { label: "Avg Used UK",     format: (g) => `£${g.avgUsedUK}`,    numeric: (g) => g.avgUsedUK,          higherIsBetter: false, section: "price" },
-  { label: "CEX Price",       format: (g) => `£${g.cexPrice}`,      numeric: (g) => g.cexPrice,           higherIsBetter: false, section: "price" },
-  { label: "MSRP at Launch",  format: (g) => `$${g.msrp}`,          numeric: (g) => g.msrp,               higherIsBetter: false, section: "price" },
+  { label: "Avg Used UK",     format: (g, f) => f(g.avgUsedUK, BASE_MARKET), numeric: (g) => g.avgUsedUK,    higherIsBetter: false, section: "price" },
+  { label: "CEX Price",       format: (g, f) => f(g.cexPrice, BASE_MARKET),  numeric: (g) => g.cexPrice,     higherIsBetter: false, section: "price" },
+  { label: "MSRP at Launch",  format: (g, f) => f(g.msrp, BASE_MSRP),        numeric: (g) => g.msrp,         higherIsBetter: false, section: "price" },
   { label: "VRAM",            format: (g) => g.vram,                 numeric: (g) => parseVramGB(g.vram),  higherIsBetter: true,  section: "specs" },
   { label: "Release Year",    format: (g) => String(g.releaseYear),  numeric: (g) => g.releaseYear,        higherIsBetter: true,  section: "specs" },
   { label: "Power Draw",      format: (g) => `${g.tdpWatts}W`,      numeric: (g) => g.tdpWatts,           higherIsBetter: false, section: "specs" },
@@ -74,6 +79,7 @@ function GPUSelector({
   onChange: (gpu: GPU | null) => void;
   excludeSlug?: string;
 }) {
+  const { format } = useCurrency();
   return (
     <div className="flex flex-col gap-3">
       <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
@@ -132,7 +138,7 @@ function GPUSelector({
               </span>
               <span className="text-xs text-muted-foreground">{value.vram}</span>
               {value.releaseYear < 2025 && (
-                <span className="text-xs text-muted-foreground">Avg UK: £{value.avgUsedUK}</span>
+                <span className="text-xs text-muted-foreground">Avg UK: {format(value.avgUsedUK, BASE_MARKET)}</span>
               )}
             </div>
           </motion.div>
@@ -152,10 +158,12 @@ function CompareRow({
   row,
   gpuA,
   gpuB,
+  fmt,
 }: {
   row: RowDef;
   gpuA: GPU;
   gpuB: GPU;
+  fmt: PriceFormatter;
 }) {
   const winner = rowWinner(row, gpuA, gpuB);
 
@@ -174,7 +182,7 @@ function CompareRow({
             winner === "a" ? "text-primary" : "text-transparent"
           }`}
         />
-        <span className={`text-sm ${cellClass("a")}`}>{row.format(gpuA)}</span>
+        <span className={`text-sm ${cellClass("a")}`}>{row.format(gpuA, fmt)}</span>
       </div>
 
       {/* Label — centre */}
@@ -189,7 +197,7 @@ function CompareRow({
 
       {/* Side B — left-aligned */}
       <div className="flex items-center gap-1.5">
-        <span className={`text-sm ${cellClass("b")}`}>{row.format(gpuB)}</span>
+        <span className={`text-sm ${cellClass("b")}`}>{row.format(gpuB, fmt)}</span>
         <Trophy
           className={`h-3 w-3 shrink-0 transition-colors ${
             winner === "b" ? "text-primary" : "text-transparent"
@@ -247,6 +255,7 @@ function overallText(
 
 export default function ComparePage() {
   const searchString = useSearch();
+  const { format } = useCurrency();
 
   const [gpuA, setGpuA] = useState<GPU | null>(null);
   const [gpuB, setGpuB] = useState<GPU | null>(null);
@@ -421,6 +430,7 @@ export default function ComparePage() {
                           row={row}
                           gpuA={gpuA!}
                           gpuB={gpuB!}
+                          fmt={format}
                         />
                       ))}
                     </div>
@@ -454,9 +464,9 @@ export default function ComparePage() {
                         <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                           Value score {winnerOf(valuePick)!.valueScore} vs{" "}
                           {(valuePick === "a" ? gpuB! : gpuA!).valueScore}.
-                          At an average UK used price of £
-                          {winnerOf(valuePick)!.avgUsedUK}, it delivers more
-                          performance per pound.
+                          At an average UK used price of{" "}
+                          {format(winnerOf(valuePick)!.avgUsedUK, BASE_MARKET)}, it delivers more
+                          performance for the money.
                         </p>
                       </>
                     )}

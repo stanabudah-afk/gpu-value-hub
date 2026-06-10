@@ -1,1 +1,2 @@
 - [GPU platform data conventions](gpu-data-conventions.md) — scoring model, brand aliases, search architecture, and what bugs were fixed in the data audit
+- [Currency display](gpu-data-conventions.md) — mixed base currencies (msrp=USD, market=GBP); convert at DISPLAY time via useCurrency, never normalize the data

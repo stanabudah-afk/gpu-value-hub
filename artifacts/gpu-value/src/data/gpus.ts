@@ -2591,6 +2591,9 @@ export function searchAllGPUs(query: string): SearchResult[] {
       category: g.category,
       valueScore: g.valueScore,
       verdict: g.verdict,
+      // NOTE: `meta` is NOT currency-converted (hardcoded £/$). It is currently
+      // unused by any UI (Hero only renders name/brand/score/verdict). If a future
+      // surface renders `meta`, route these through the currency formatter first.
       meta: g.releaseYear < 2025
         ? `Used ~£${g.avgUsedUK} · CEX ~£${g.cexPrice}`
         : `$${g.msrp} MSRP`,
@@ -2602,6 +2605,10 @@ export function searchAllGPUs(query: string): SearchResult[] {
  * Delegates to the generic `checkDeal` in `@/lib/pricing` — the same engine
  * future hardware categories (CPU, RAM, Motherboard) will reuse.
  */
-export function checkDeal(gpu: GPU, askingPrice: number): DealResult {
-  return checkHardwareDeal(gpu, askingPrice, "card");
+export function checkDeal(
+  gpu: GPU,
+  askingPrice: number,
+  formatPrice?: (gbpAmount: number) => string,
+): DealResult {
+  return checkHardwareDeal(gpu, askingPrice, "card", formatPrice);
 }

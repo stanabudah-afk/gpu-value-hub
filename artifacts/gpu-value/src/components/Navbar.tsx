@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Cpu, Menu, X } from "lucide-react";
 import { useState } from "react";
+import { CurrencySelector } from "@/components/CurrencySelector";
 
 export function Navbar() {
   const [location, navigate] = useLocation();
@@ -51,6 +52,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <CurrencySelector className="hidden md:inline-flex" />
           <Button
             variant="default"
             className="hidden md:flex font-semibold tracking-wide"
@@ -82,9 +84,15 @@ export function Navbar() {
               {link.label}
             </Link>
           ))}
+          <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Currency
+            </span>
+            <CurrencySelector showLabels />
+          </div>
           <Button
             variant="default"
-            className="mt-2 font-semibold tracking-wide"
+            className="mt-1 font-semibold tracking-wide"
             onClick={scrollToSearch}
           >
             Get Started

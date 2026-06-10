@@ -10,6 +10,8 @@ import {
 } from "@/lib/hardware-utils";
 import { ArrowLeft, Zap, Calendar, HardDrive, Cpu, Gauge, Award, ShoppingCart } from "lucide-react";
 import { motion } from "framer-motion";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import { BASE_MSRP, BASE_MARKET } from "@/lib/currency";
 
 function ScoreBar({ label, score }: { label: string; score: number }) {
   const color = getScoreBarColor(score);
@@ -90,6 +92,7 @@ function PriceCard({ label, value, sub }: { label: string; value: string; sub: s
 
 export default function GPUAnalysis() {
   const { slug } = useParams<{ slug: string }>();
+  const { format } = useCurrency();
   const gpu = getGPUBySlug(slug ?? "");
 
   if (!gpu) {
@@ -154,9 +157,9 @@ export default function GPUAnalysis() {
             <div className="grid gap-4 md:grid-cols-2 mb-6">
               <VerdictBanner verdict={gpu.verdict} />
               <div className="grid grid-cols-3 gap-3">
-                <PriceCard label="MSRP" value={`$${gpu.msrp}`} sub="launch price" />
-                <PriceCard label="Avg Used UK" value={`£${gpu.avgUsedUK}`} sub="eBay / forums" />
-                <PriceCard label="CEX Price" value={`£${gpu.cexPrice}`} sub="typical CEX" />
+                <PriceCard label="MSRP" value={format(gpu.msrp, BASE_MSRP)} sub="launch price" />
+                <PriceCard label="Avg Used UK" value={format(gpu.avgUsedUK, BASE_MARKET)} sub="eBay / forums" />
+                <PriceCard label="CEX Price" value={format(gpu.cexPrice, BASE_MARKET)} sub="typical CEX" />
               </div>
             </div>
 
