@@ -1,0 +1,193 @@
+GPUValue is now functional.
+
+Do not redesign the website.
+
+Do not remove any existing features.
+
+Your goal is to transform GPUValue from a demo into a genuinely useful UK PC hardware platform.
+
+PHASE 1: EXPAND THE GPU DATABASE
+
+Expand the database to include at least 150 major desktop GPUs.
+
+Include:
+
+NVIDIA:
+
+GTX 600 Series
+
+GTX 700 Series
+
+GTX 900 Series
+
+GTX 10 Series
+
+GTX 16 Series
+
+RTX 20 Series
+
+RTX 30 Series
+
+RTX 40 Series
+
+RTX 50 Series
+
+Titan Series
+
+AMD:
+
+HD 7000 Series
+
+R7 Series
+
+R9 Series
+
+RX 400 Series
+
+RX 500 Series
+
+Vega Series
+
+RX 5000 Series
+
+RX 6000 Series
+
+RX 7000 Series
+
+RX 9000 Series
+
+Intel:
+
+Arc Series
+
+For every GPU include:
+
+GPU name
+
+Manufacturer
+
+Release year
+
+VRAM
+
+Memory type
+
+MSRP
+
+Average UK used value
+
+Typical CEX value
+
+Power consumption
+
+Recommended PSU
+
+1080p score
+
+1440p score
+
+4K score
+
+Value score
+
+All GPUs must automatically work with:
+
+Search
+
+Rankings
+
+GPU Pages
+
+Deal Checker
+
+PHASE 2: GPU COMPARISON TOOL
+
+Add a Compare page.
+
+Allow users to compare any two GPUs.
+
+Compare:
+
+Used price
+
+MSRP
+
+VRAM
+
+Power draw
+
+Gaming scores
+
+Value score
+
+Highlight the winner in each category.
+
+Provide an overall recommendation.
+
+Add Compare to the navigation menu.
+
+PHASE 3: IMPROVE SEARCH
+
+Upgrade search to support:
+
+GPU model numbers
+
+Partial matches
+
+VRAM searches
+
+Brand searches
+
+Fuzzy matching
+
+Examples:
+
+3070
+
+1080 Ti
+
+RX 580
+
+Vega
+
+16GB
+
+GDDR6
+
+PHASE 4: REALISTIC SCORING
+
+Review all GPU scoring.
+
+Ensure:
+
+Scores are realistic
+
+Newer GPUs outperform older GPUs where appropriate
+
+Value scores are based on UK used pricing
+
+Rankings make logical sense
+
+PHASE 5: UK BUYER FOCUS
+
+Position the website specifically for UK used PC buyers.
+
+Prioritise:
+
+Facebook Marketplace
+
+CEX
+
+eBay UK
+
+Gumtree
+
+Every GPU page should help answer:
+
+"Is this GPU worth buying at this price?"
+
+FINAL REQUIREMENT
+
+Do not add CPUs, RAM, motherboards, user accounts, forums, blogs, news sections or unrelated features yet.
+
+Focus entirely on making the GPU section the best part of the website.
