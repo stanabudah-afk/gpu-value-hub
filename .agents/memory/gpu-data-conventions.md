@@ -15,8 +15,10 @@ description: Scoring model, search architecture, brand aliases, and data audit d
 
 ## Scoring model (relative benchmarks, not FPS)
 - Scores (score1080p, score1440p, score4K) are 1–100 relative performance bands, not computed from a formula.
-- Key reference points established in audit: RTX 3080=79/78/74, RTX 4070=78/76/67 (near-equal), RTX 3070=71/69/58, RTX 2080 Ti=70/68/57 (RTX 3070 tier), Arc B580=82/76/62.
+- Key reference points: RTX 3080=79/78/74, RTX 4070=78/76/67 (near-equal), RTX 3070=71/69/58, RTX 2080 Ti=70/68/57 (RTX 3070 tier), RTX 4060 Ti=68/63/48, RX 6600=51/48/34, GTX 1080 Ti=56/51/36.
 - valueScore is editorial, not computed. It reflects performance-per-pound at UK used prices.
+- **To add a new GPU:** slot its scores BETWEEN existing anchors of known-faster and known-slower cards (keep monotonic within a tier), then set valueScore editorially from its UK used price vs that performance.
+- **Intel Arc anchor is intentionally inflated vs the NVIDIA/AMD ladder** — Arc B580 s1080p=82 sits above the RTX 4060 Ti=68 / RX 9060 XT 16GB=70 tier even though they are real-world peers. All Arc cards (B570, A770/A750/A580/A380) were calibrated DOWN from the B580 anchor for internal consistency, so cross-brand Arc comparisons read optimistically. **Why:** B580 was the pre-existing anchor and the task only added cards. **How to apply:** do NOT "fix" one Arc card in isolation — recalibrate the whole Arc tier together (lower B580/B570 toward the 4060 Ti tier) if ever changing it.
 
 ## Data bugs fixed in audit
 - RX 6800 pricing was reversed (non-XT £230 > XT £198 despite being slower) → fixed to £175/£148.
