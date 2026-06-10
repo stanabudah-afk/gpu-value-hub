@@ -4,6 +4,10 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
+import GPUsPage from "@/pages/gpus";
+import GPUAnalysis from "@/pages/gpu-analysis";
+import DealChecker from "@/pages/deal-checker";
+import AboutPage from "@/pages/about";
 
 const queryClient = new QueryClient();
 
@@ -11,6 +15,10 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/gpus" component={GPUsPage} />
+      <Route path="/gpu/:slug" component={GPUAnalysis} />
+      <Route path="/deal-checker" component={DealChecker} />
+      <Route path="/about" component={AboutPage} />
       <Route component={NotFound} />
     </Switch>
   );

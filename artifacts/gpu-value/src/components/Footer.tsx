@@ -11,10 +11,12 @@ export function Footer() {
               <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-primary text-primary-foreground">
                 <Cpu className="h-5 w-5" />
               </div>
-              <span className="text-xl font-bold tracking-tight font-mono uppercase">GPU<span className="text-primary">Value</span></span>
+              <span className="text-xl font-bold tracking-tight font-mono uppercase">
+                GPU<span className="text-primary">Value</span>
+              </span>
             </Link>
             <p className="text-muted-foreground mb-6 max-w-sm">
-              The command center for serious PC builders. Objective, data-driven hardware reviews that cut through the marketing BS.
+              The command center for serious PC builders. Objective, data-driven hardware verdicts that cut through the marketing noise.
             </p>
             <div className="flex items-center gap-4 text-muted-foreground">
               <a href="#" className="hover:text-primary transition-colors"><Twitter className="h-5 w-5" /></a>
@@ -22,40 +24,42 @@ export function Footer() {
               <a href="#" className="hover:text-primary transition-colors"><Github className="h-5 w-5" /></a>
             </div>
           </div>
-          
+
           <div>
             <h4 className="font-semibold mb-4">Hardware</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">All GPUs</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Best Value 1080p</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Best Value 1440p</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Best Value 4K</a></li>
+              <li><Link href="/gpus" className="hover:text-primary transition-colors">All GPUs</Link></li>
+              <li><Link href="/gpus?filter=1080p" className="hover:text-primary transition-colors">Best Value 1080p</Link></li>
+              <li><Link href="/gpus?filter=1440p" className="hover:text-primary transition-colors">Best Value 1440p</Link></li>
+              <li><Link href="/gpus?filter=4k" className="hover:text-primary transition-colors">Best Value 4K</Link></li>
             </ul>
           </div>
-          
+
           <div>
             <h4 className="font-semibold mb-4">Tools</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">GPU Compare</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Bottleneck Calculator</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Power Supply Calculator</a></li>
+              <li><Link href="/deal-checker" className="hover:text-primary transition-colors">Used GPU Deal Checker</Link></li>
+              <li><Link href="/gpus" className="hover:text-primary transition-colors">GPU Rankings</Link></li>
             </ul>
           </div>
-          
+
           <div>
             <h4 className="font-semibold mb-4">Company</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">About Us</a></li>
+              <li><Link href="/about" className="hover:text-primary transition-colors">About Us</Link></li>
               <li><a href="#" className="hover:text-primary transition-colors">Methodology</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Privacy Policy</a></li>
             </ul>
           </div>
         </div>
-        
+
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} GPUValue. All rights reserved. Not affiliated with NVIDIA, AMD, or Intel.
+          </p>
+          <p className="text-xs text-muted-foreground/60">
+            Prices and performance data are approximate and updated periodically.
           </p>
         </div>
       </div>

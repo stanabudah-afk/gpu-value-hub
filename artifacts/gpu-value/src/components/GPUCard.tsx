@@ -1,9 +1,10 @@
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Activity, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
 
 interface GPUCardProps {
+  slug: string;
   name: string;
   brand: "NVIDIA" | "AMD" | "Intel";
   price: number;
@@ -11,22 +12,22 @@ interface GPUCardProps {
   verdict: string;
 }
 
-export function GPUCard({ name, brand, price, score, verdict }: GPUCardProps) {
-  const getScoreColor = (score: number) => {
-    if (score >= 90) return "bg-green-500/20 text-green-400 border-green-500/30";
-    if (score >= 80) return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+export function GPUCard({ slug, name, brand, price, score, verdict }: GPUCardProps) {
+  const getScoreColor = (s: number) => {
+    if (s >= 90) return "bg-green-500/20 text-green-400 border-green-500/30";
+    if (s >= 80) return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
     return "bg-red-500/20 text-red-400 border-red-500/30";
   };
 
-  const getBrandColor = (brand: string) => {
-    if (brand === "NVIDIA") return "bg-green-600";
-    if (brand === "AMD") return "bg-red-600";
-    if (brand === "Intel") return "bg-blue-600";
+  const getBrandColor = (b: string) => {
+    if (b === "NVIDIA") return "bg-green-600";
+    if (b === "AMD") return "bg-red-600";
+    if (b === "Intel") return "bg-blue-600";
     return "bg-gray-600";
   };
 
   return (
-    <Card className="group overflow-hidden border-white/5 bg-secondary/50 backdrop-blur transition-all hover:border-primary/50 hover:bg-secondary hover:glow-cyan">
+    <Card className="group overflow-hidden border-white/5 bg-secondary/50 backdrop-blur transition-all hover:border-primary/50 hover:bg-secondary flex flex-col h-full">
       <CardHeader className="p-5 pb-0">
         <div className="flex items-start justify-between">
           <div>
@@ -42,7 +43,7 @@ export function GPUCard({ name, brand, price, score, verdict }: GPUCardProps) {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="p-5">
+      <CardContent className="p-5 flex-1">
         <div className="mb-4">
           <span className="text-3xl font-extrabold text-foreground">${price}</span>
           <span className="text-sm text-muted-foreground ml-1">MSRP</span>
@@ -53,9 +54,11 @@ export function GPUCard({ name, brand, price, score, verdict }: GPUCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-5 pt-0">
-        <Button variant="secondary" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-all">
-          View Analysis <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
+        <Link href={`/gpu/${slug}`} className="w-full">
+          <Button variant="secondary" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+            View Analysis <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </Link>
       </CardFooter>
     </Card>
   );
