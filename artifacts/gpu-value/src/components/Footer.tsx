@@ -29,9 +29,9 @@ export function Footer() {
             <h4 className="font-semibold mb-4">Hardware</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link href="/gpus" className="hover:text-primary transition-colors">All GPUs</Link></li>
-              <li><Link href="/gpus?filter=1080p" className="hover:text-primary transition-colors">Best Value 1080p</Link></li>
-              <li><Link href="/gpus?filter=1440p" className="hover:text-primary transition-colors">Best Value 1440p</Link></li>
-              <li><Link href="/gpus?filter=4k" className="hover:text-primary transition-colors">Best Value 4K</Link></li>
+              <li><Link href="/gpus?q=NVIDIA" className="hover:text-primary transition-colors">NVIDIA GPUs</Link></li>
+              <li><Link href="/gpus?q=AMD" className="hover:text-primary transition-colors">AMD GPUs</Link></li>
+              <li><Link href="/gpus?q=Intel" className="hover:text-primary transition-colors">Intel GPUs</Link></li>
             </ul>
           </div>
 
@@ -39,6 +39,7 @@ export function Footer() {
             <h4 className="font-semibold mb-4">Tools</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link href="/deal-checker" className="hover:text-primary transition-colors">Used GPU Deal Checker</Link></li>
+              <li><Link href="/compare" className="hover:text-primary transition-colors">GPU Compare</Link></li>
               <li><Link href="/gpus" className="hover:text-primary transition-colors">GPU Rankings</Link></li>
             </ul>
           </div>

@@ -103,7 +103,7 @@ export function Hero() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={() => query.trim().length >= 1 && setOpen(true)}
-                placeholder="Search any GPU... e.g. RTX 5080, RX 3070, 6700 XT"
+                placeholder="Search any GPU... e.g. RTX 5080, RTX 3070, RX 6700 XT"
                 className="border-0 bg-transparent text-base sm:text-lg focus-visible:ring-0 focus-visible:ring-offset-0 px-4 py-5 sm:py-6"
                 autoComplete="off"
               />
