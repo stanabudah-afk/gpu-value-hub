@@ -1,63 +1,20 @@
-import { useState, useEffect } from "react";
-import { useSearch } from "wouter";
-import { Link } from "wouter";
+import { useState, useEffect, useMemo } from "react";
+import { useSearch, Link } from "wouter";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ALL_GPUS, type GPU } from "@/data/gpus";
 import { getBrandDot, getVerdictBadge } from "@/lib/hardware-utils";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import { BASE_MSRP, BASE_MARKET, type CurrencyCode } from "@/lib/currency";
+import { BASE_MARKET } from "@/lib/currency";
+import { buildComparison, type Side } from "@/lib/compare-engine";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Trophy,
-  TrendingUp,
-  PiggyBank,
-  ArrowRight,
-  Cpu,
-} from "lucide-react";
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function parseVramGB(vram: string): number {
-  const m = vram.match(/^(\d+)GB/);
-  return m ? parseInt(m[1], 10) : 0;
-}
-
-// ─── Row definitions ──────────────────────────────────────────────────────────
-
-/** Converts an amount from its base currency into the active display currency. */
-type PriceFormatter = (amount: number, base: CurrencyCode) => string;
-
-interface RowDef {
-  label: string;
-  format: (g: GPU, fmt: PriceFormatter) => string;
-  numeric: (g: GPU) => number;
-  higherIsBetter: boolean;
-  section: "price" | "specs" | "performance";
-}
-
-const ROW_DEFS: RowDef[] = [
-  { label: "Avg Used UK",     format: (g, f) => f(g.avgUsedUK, BASE_MARKET), numeric: (g) => g.avgUsedUK,    higherIsBetter: false, section: "price" },
-  { label: "CEX Price",       format: (g, f) => f(g.cexPrice, BASE_MARKET),  numeric: (g) => g.cexPrice,     higherIsBetter: false, section: "price" },
-  { label: "MSRP at Launch",  format: (g, f) => f(g.msrp, BASE_MSRP),        numeric: (g) => g.msrp,         higherIsBetter: false, section: "price" },
-  { label: "VRAM",            format: (g) => g.vram,                 numeric: (g) => parseVramGB(g.vram),  higherIsBetter: true,  section: "specs" },
-  { label: "Release Year",    format: (g) => String(g.releaseYear),  numeric: (g) => g.releaseYear,        higherIsBetter: true,  section: "specs" },
-  { label: "Power Draw",      format: (g) => `${g.tdpWatts}W`,      numeric: (g) => g.tdpWatts,           higherIsBetter: false, section: "specs" },
-  { label: "Rec. PSU",        format: (g) => `${g.recommendedPSU}W`,numeric: (g) => g.recommendedPSU,    higherIsBetter: false, section: "specs" },
-  { label: "1080p Score",     format: (g) => `${g.score1080p}/100`,  numeric: (g) => g.score1080p,         higherIsBetter: true,  section: "performance" },
-  { label: "1440p Score",     format: (g) => `${g.score1440p}/100`,  numeric: (g) => g.score1440p,         higherIsBetter: true,  section: "performance" },
-  { label: "4K Score",        format: (g) => `${g.score4K}/100`,     numeric: (g) => g.score4K,            higherIsBetter: true,  section: "performance" },
-  { label: "Value Score",     format: (g) => `${g.valueScore}/100`,  numeric: (g) => g.valueScore,         higherIsBetter: true,  section: "performance" },
-];
-
-type Side = "a" | "b" | "tie";
-
-function rowWinner(row: RowDef, a: GPU, b: GPU): Side {
-  const va = row.numeric(a);
-  const vb = row.numeric(b);
-  if (va === vb) return "tie";
-  return (row.higherIsBetter ? va > vb : va < vb) ? "a" : "b";
-}
+import { ArrowRight, Cpu } from "lucide-react";
+import { BattleHero } from "@/components/compare/BattleHero";
+import { WinnerDashboard } from "@/components/compare/WinnerDashboard";
+import { CategoryBattles } from "@/components/compare/CategoryBattles";
+import { BuyerRecommendations } from "@/components/compare/BuyerRecommendations";
+import { UpgradeVerdict } from "@/components/compare/UpgradeVerdict";
+import { FullSpecTable } from "@/components/compare/FullSpecTable";
 
 // GPU list sorted: brand alpha, then newest first
 const SORTED_GPUS = [...ALL_GPUS].sort((a, b) => {
@@ -137,13 +94,16 @@ function GPUSelector({
                 {value.verdict}
               </span>
               <span className="text-xs text-muted-foreground">{value.vram}</span>
-              {value.releaseYear < 2025 && (
-                <span className="text-xs text-muted-foreground">Avg UK: {format(value.avgUsedUK, BASE_MARKET)}</span>
-              )}
+              <span className="text-xs text-muted-foreground">
+                Avg UK: {format(value.avgUsedUK, BASE_MARKET)}
+              </span>
             </div>
           </motion.div>
         ) : (
-          <div key="empty" className="h-[104px] rounded-lg border border-dashed border-white/10 flex items-center justify-center">
+          <div
+            key="empty"
+            className="h-[104px] rounded-lg border border-dashed border-white/10 flex items-center justify-center"
+          >
             <span className="text-xs text-muted-foreground/40">No GPU selected</span>
           </div>
         )}
@@ -152,73 +112,7 @@ function GPUSelector({
   );
 }
 
-// ─── Compare Row ──────────────────────────────────────────────────────────────
-
-function CompareRow({
-  row,
-  gpuA,
-  gpuB,
-  fmt,
-}: {
-  row: RowDef;
-  gpuA: GPU;
-  gpuB: GPU;
-  fmt: PriceFormatter;
-}) {
-  const winner = rowWinner(row, gpuA, gpuB);
-
-  const cellClass = (side: "a" | "b") => {
-    if (winner === "tie") return "text-foreground font-semibold tabular-nums";
-    if (winner === side) return "text-primary font-bold tabular-nums";
-    return "text-muted-foreground font-medium tabular-nums";
-  };
-
-  return (
-    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 sm:gap-x-4 py-3 border-b border-white/5 last:border-0">
-      {/* Side A — right-aligned */}
-      <div className="flex items-center justify-end gap-1.5">
-        <Trophy
-          className={`h-3 w-3 shrink-0 transition-colors ${
-            winner === "a" ? "text-primary" : "text-transparent"
-          }`}
-        />
-        <span className={`text-sm ${cellClass("a")}`}>{row.format(gpuA, fmt)}</span>
-      </div>
-
-      {/* Label — centre */}
-      <div className="flex flex-col items-center px-1 sm:px-3 min-w-[80px] sm:min-w-[120px]">
-        <span className="text-[10px] sm:text-xs text-muted-foreground/60 font-medium text-center leading-tight whitespace-nowrap">
-          {row.label}
-        </span>
-        {winner === "tie" && (
-          <span className="text-[9px] text-muted-foreground/30 mt-0.5">TIE</span>
-        )}
-      </div>
-
-      {/* Side B — left-aligned */}
-      <div className="flex items-center gap-1.5">
-        <span className={`text-sm ${cellClass("b")}`}>{row.format(gpuB, fmt)}</span>
-        <Trophy
-          className={`h-3 w-3 shrink-0 transition-colors ${
-            winner === "b" ? "text-primary" : "text-transparent"
-          }`}
-        />
-      </div>
-    </div>
-  );
-}
-
-// ─── Section header ───────────────────────────────────────────────────────────
-
-function SectionHeader({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 pt-4 pb-1 first:pt-0">
-      {children}
-    </p>
-  );
-}
-
-// ─── Overall verdicts ─────────────────────────────────────────────────────────
+// ─── Overall recommendation copy ────────────────────────────────────────────
 
 function overallText(
   gpuA: GPU,
@@ -255,7 +149,6 @@ function overallText(
 
 export default function ComparePage() {
   const searchString = useSearch();
-  const { format } = useCurrency();
 
   const [gpuA, setGpuA] = useState<GPU | null>(null);
   const [gpuB, setGpuB] = useState<GPU | null>(null);
@@ -290,75 +183,39 @@ export default function ComparePage() {
 
   const both = gpuA !== null && gpuB !== null;
 
-  // Win counts
-  const wins: Record<Side, number> = { a: 0, b: 0, tie: 0 };
-  if (both) {
-    for (const row of ROW_DEFS) {
-      wins[rowWinner(row, gpuA!, gpuB!)]++;
-    }
-  }
-
-  // Value pick: higher valueScore; tiebreak lower avgUsedUK
-  let valuePick: Side = "tie";
-  if (both) {
-    if (gpuA!.valueScore !== gpuB!.valueScore) {
-      valuePick = gpuA!.valueScore > gpuB!.valueScore ? "a" : "b";
-    } else if (gpuA!.avgUsedUK !== gpuB!.avgUsedUK) {
-      valuePick = gpuA!.avgUsedUK < gpuB!.avgUsedUK ? "a" : "b";
-    }
-  }
-
-  // Perf pick: average of three resolution scores
-  let perfPick: Side = "tie";
-  if (both) {
-    const pA = (gpuA!.score1080p + gpuA!.score1440p + gpuA!.score4K) / 3;
-    const pB = (gpuB!.score1080p + gpuB!.score1440p + gpuB!.score4K) / 3;
-    if (Math.abs(pA - pB) >= 1) {
-      perfPick = pA > pB ? "a" : "b";
-    }
-  }
-
-  const SECTIONS: { title: string; key: RowDef["section"] }[] = [
-    { title: "Pricing",        key: "price" },
-    { title: "Specifications", key: "specs" },
-    { title: "Performance",    key: "performance" },
-  ];
-
-  const winnerOf = (pick: Side): GPU | null => {
-    if (!both) return null;
-    if (pick === "a") return gpuA;
-    if (pick === "b") return gpuB;
-    return null;
-  };
+  const comparison = useMemo(
+    () => (gpuA && gpuB ? buildComparison(gpuA, gpuB) : null),
+    [gpuA, gpuB],
+  );
 
   return (
     <div className="min-h-screen flex flex-col dark bg-background text-foreground">
       <Navbar />
 
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8 max-w-4xl">
-
+        <div className="container mx-auto px-4 py-8 max-w-5xl">
           {/* ── Page header ── */}
           <div className="mb-8">
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight mb-2">
-              GPU <span className="text-primary">Compare</span>
+              GPU <span className="text-primary">Face-Off</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
-              Select any two GPUs from our database for a full side-by-side
-              breakdown with UK used market data.
+              Pick any two GPUs for a head-to-head battle — winners, buyer
+              recommendations, and an upgrade verdict, all backed by UK used
+              market data.
             </p>
           </div>
 
           {/* ── GPU selectors ── */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
             <GPUSelector
-              label="GPU A"
+              label="Contender A"
               value={gpuA}
               onChange={setGpuA}
               excludeSlug={gpuB?.slug}
             />
             <GPUSelector
-              label="GPU B"
+              label="Contender B"
               value={gpuB}
               onChange={setGpuB}
               excludeSlug={gpuA?.slug}
@@ -371,15 +228,15 @@ export default function ComparePage() {
               <Cpu className="h-10 w-10 text-muted-foreground/20 mx-auto mb-4" />
               <p className="text-muted-foreground/50 font-medium text-sm">
                 {gpuA ?? gpuB
-                  ? "Now select a second GPU to start comparing."
-                  : "Select two GPUs above to see a full comparison."}
+                  ? "Now pick a second GPU to start the battle."
+                  : "Select two GPUs above to start the face-off."}
               </p>
             </div>
           )}
 
           {/* ── Comparison ── */}
           <AnimatePresence>
-            {both && (
+            {both && comparison && (
               <motion.div
                 key="comparison"
                 initial={{ opacity: 0, y: 18 }}
@@ -387,148 +244,35 @@ export default function ComparePage() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                {/* Win count banner */}
-                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 mb-6 rounded-xl border border-white/10 bg-secondary/30 p-4 sm:p-5">
-                  <div className="text-right min-w-0">
-                    <p className="font-black font-mono text-base sm:text-xl leading-tight text-primary truncate">
-                      {gpuA!.name}
-                    </p>
-                    <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                      {wins.a}&nbsp;of&nbsp;{ROW_DEFS.length} wins
-                    </p>
-                  </div>
+                <BattleHero gpuA={gpuA!} gpuB={gpuB!} comparison={comparison} />
 
-                  <div className="flex flex-col items-center gap-1 px-2 sm:px-4">
-                    <span className="text-xs font-black uppercase tracking-widest text-muted-foreground/50 bg-secondary/60 px-3 py-1 rounded-full whitespace-nowrap">
-                      VS
-                    </span>
-                    {wins.tie > 0 && (
-                      <span className="text-[10px] text-muted-foreground/30 whitespace-nowrap">
-                        {wins.tie} tied
-                      </span>
-                    )}
-                  </div>
+                <WinnerDashboard
+                  gpuA={gpuA!}
+                  gpuB={gpuB!}
+                  comparison={comparison}
+                  summary={overallText(
+                    gpuA!,
+                    gpuB!,
+                    comparison.value,
+                    comparison.perf,
+                  )}
+                />
 
-                  <div className="min-w-0">
-                    <p className="font-black font-mono text-base sm:text-xl leading-tight text-primary truncate">
-                      {gpuB!.name}
-                    </p>
-                    <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                      {wins.b}&nbsp;of&nbsp;{ROW_DEFS.length} wins
-                    </p>
-                  </div>
-                </div>
+                <CategoryBattles
+                  gpuA={gpuA!}
+                  gpuB={gpuB!}
+                  comparison={comparison}
+                />
 
-                {/* Comparison table */}
-                <div className="rounded-xl border border-white/5 bg-secondary/30 px-4 sm:px-6 py-2 mb-6">
-                  {SECTIONS.map((section) => (
-                    <div key={section.key}>
-                      <SectionHeader>{section.title}</SectionHeader>
-                      {ROW_DEFS.filter((r) => r.section === section.key).map((row) => (
-                        <CompareRow
-                          key={row.label}
-                          row={row}
-                          gpuA={gpuA!}
-                          gpuB={gpuB!}
-                          fmt={format}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                </div>
+                <BuyerRecommendations
+                  gpuA={gpuA!}
+                  gpuB={gpuB!}
+                  comparison={comparison}
+                />
 
-                {/* Verdict cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-                  {/* Value verdict */}
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <PiggyBank className="h-4 w-4 text-primary shrink-0" />
-                      <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                        Best Value for Money
-                      </span>
-                    </div>
-                    {valuePick === "tie" ? (
-                      <>
-                        <p className="font-black font-mono text-lg mb-1">Too close to call</p>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                          Both score equally on our value index. Compare live prices on
-                          eBay UK and CEX — whichever is cheaper on the day is the better
-                          deal.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-black font-mono text-xl mb-1 break-words">
-                          {winnerOf(valuePick)!.name}
-                        </p>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                          Value score {winnerOf(valuePick)!.valueScore} vs{" "}
-                          {(valuePick === "a" ? gpuB! : gpuA!).valueScore}.
-                          At an average UK used price of{" "}
-                          {format(winnerOf(valuePick)!.avgUsedUK, BASE_MARKET)}, it delivers more
-                          performance for the money.
-                        </p>
-                      </>
-                    )}
-                  </div>
+                <UpgradeVerdict comparison={comparison} />
 
-                  {/* Performance verdict */}
-                  <div className="rounded-xl border border-white/10 bg-secondary/40 p-5">
-                    <div className="flex items-center gap-2 mb-3">
-                      <TrendingUp className="h-4 w-4 shrink-0" />
-                      <span className="text-xs font-bold uppercase tracking-widest">
-                        Best Raw Performance
-                      </span>
-                    </div>
-                    {perfPick === "tie" ? (
-                      <>
-                        <p className="font-black font-mono text-lg mb-1">
-                          Effectively identical
-                        </p>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                          These two score within one point of each other across 1080p,
-                          1440p, and 4K. In real-world gaming you won't notice a
-                          difference.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-black font-mono text-xl mb-1 break-words">
-                          {winnerOf(perfPick)!.name}
-                        </p>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                          {(() => {
-                            const pick = winnerOf(perfPick)!;
-                            const other = perfPick === "a" ? gpuB! : gpuA!;
-                            const diff =
-                              (pick.score1080p + pick.score1440p + pick.score4K) / 3 -
-                              (other.score1080p + other.score1440p + other.score4K) / 3;
-                            const gap =
-                              diff < 3
-                                ? "small but consistent across all resolutions"
-                                : diff < 8
-                                ? "noticeable, especially in demanding titles"
-                                : "significant across 1080p, 1440p, and 4K";
-                            return `Faster across all three resolutions on average. The performance gap is ${gap}.`;
-                          })()}
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Overall recommendation */}
-                <div className="rounded-xl border border-white/10 bg-secondary/20 p-5 mb-6">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Trophy className="h-4 w-4 text-primary shrink-0" />
-                    <span className="text-xs font-bold uppercase tracking-widest">
-                      Overall Recommendation
-                    </span>
-                  </div>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {overallText(gpuA!, gpuB!, valuePick, perfPick)}
-                  </p>
-                </div>
+                <FullSpecTable gpuA={gpuA!} gpuB={gpuB!} />
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-3">

@@ -1,0 +1,131 @@
+Major Feature Upgrade: Compare Tool V2
+
+Goal:
+Transform the GPU Compare page into the flagship feature of GPUValue.
+
+The page should feel modern, premium, interactive, and designed specifically for helping users make purchasing decisions.
+
+Do not remove any existing comparison functionality.
+
+DESIGN REQUIREMENTS
+
+The comparison page should not resemble:
+
+* A spreadsheet
+* A database table
+* A notepad-style information dump
+
+The comparison page should resemble:
+
+* A premium hardware review platform
+* A modern PC benchmarking website
+* A polished product comparison experience
+
+Use:
+
+* Modern cards
+* Visual hierarchy
+* Clear winner highlighting
+* Responsive layouts
+* Clean spacing
+* Professional typography
+* Smooth transitions where appropriate
+
+COMPARISON EXPERIENCE
+
+1. Hero Comparison Section
+
+Display both GPUs prominently.
+
+Include:
+
+* GPU image/icon
+* GPU name
+* Brand
+* Value score
+* Current used value
+
+Create an immediate visual battle between the two GPUs.
+
+2. Winner Dashboard
+
+Provide:
+
+🏆 Performance Winner
+💰 Value Winner
+🧠 VRAM Winner
+⚡ Efficiency Winner
+🎯 Overall Recommendation
+
+Make this highly visual.
+
+3. Category Battles
+
+Create individual sections for:
+
+* Gaming Performance
+* Value For Money
+* VRAM
+* Power Efficiency
+* Future Proofing
+* Used Market Value
+
+Each section should clearly indicate a winner.
+
+4. Buyer Recommendations
+
+Generate recommendations for:
+
+* Budget Gamers
+* 1080p Gamers
+* 1440p Gamers
+* 4K Gamers
+* Competitive Gamers
+* Long-Term Buyers
+
+Explain which GPU is better for each type of user.
+
+5. Upgrade Verdict
+
+Provide:
+
+“Who should upgrade?”
+
+Examples:
+
+* GTX 1080 Ti → RTX 5070
+* RTX 3060 → RX 7800 XT
+
+Show whether the upgrade is worthwhile.
+
+6. Mobile Experience
+
+Ensure the page feels premium on mobile.
+
+Avoid:
+
+* Giant walls of text
+* Overcrowded tables
+* Horizontal scrolling
+
+7. Performance
+
+Maintain fast load times.
+
+Do not add unnecessary complexity.
+
+IMPORTANT
+
+Do not redesign the entire website.
+
+Only elevate the Compare page into a flagship feature that users would choose over a basic specification table.
+
+After implementation:
+
+* Test desktop
+* Test mobile
+* Test low-end vs high-end GPU comparisons
+* Test AMD vs NVIDIA
+* Test Intel vs NVIDIA
+
+Provide screenshots or a summary of the final experience.
