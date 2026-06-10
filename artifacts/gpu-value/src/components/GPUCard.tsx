@@ -1,0 +1,62 @@
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Activity, ArrowRight } from "lucide-react";
+
+interface GPUCardProps {
+  name: string;
+  brand: "NVIDIA" | "AMD" | "Intel";
+  price: number;
+  score: number;
+  verdict: string;
+}
+
+export function GPUCard({ name, brand, price, score, verdict }: GPUCardProps) {
+  const getScoreColor = (score: number) => {
+    if (score >= 90) return "bg-green-500/20 text-green-400 border-green-500/30";
+    if (score >= 80) return "bg-yellow-500/20 text-yellow-400 border-yellow-500/30";
+    return "bg-red-500/20 text-red-400 border-red-500/30";
+  };
+
+  const getBrandColor = (brand: string) => {
+    if (brand === "NVIDIA") return "bg-green-600";
+    if (brand === "AMD") return "bg-red-600";
+    if (brand === "Intel") return "bg-blue-600";
+    return "bg-gray-600";
+  };
+
+  return (
+    <Card className="group overflow-hidden border-white/5 bg-secondary/50 backdrop-blur transition-all hover:border-primary/50 hover:bg-secondary hover:glow-cyan">
+      <CardHeader className="p-5 pb-0">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="flex items-center gap-2 mb-2">
+              <span className={`h-2 w-2 rounded-full ${getBrandColor(brand)}`}></span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{brand}</span>
+            </div>
+            <h3 className="text-2xl font-bold font-mono tracking-tight">{name}</h3>
+          </div>
+          <div className={`flex flex-col items-center justify-center rounded-lg border px-3 py-1.5 ${getScoreColor(score)}`}>
+            <span className="text-xs font-medium uppercase opacity-80">Score</span>
+            <span className="text-xl font-black leading-none">{score}</span>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="p-5">
+        <div className="mb-4">
+          <span className="text-3xl font-extrabold text-foreground">${price}</span>
+          <span className="text-sm text-muted-foreground ml-1">MSRP</span>
+        </div>
+        <div className="flex items-start gap-2 rounded-md bg-background/50 p-3 border border-white/5">
+          <Activity className="h-4 w-4 mt-0.5 text-primary shrink-0" />
+          <p className="text-sm font-medium leading-tight text-muted-foreground">{verdict}</p>
+        </div>
+      </CardContent>
+      <CardFooter className="p-5 pt-0">
+        <Button variant="secondary" className="w-full group-hover:bg-primary group-hover:text-primary-foreground transition-all">
+          View Analysis <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
