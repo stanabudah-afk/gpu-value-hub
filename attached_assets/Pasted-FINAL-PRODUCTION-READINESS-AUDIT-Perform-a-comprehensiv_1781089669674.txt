@@ -1,0 +1,107 @@
+FINAL PRODUCTION READINESS AUDIT
+
+Perform a comprehensive independent audit of the entire GPUValue website.
+
+Do not modify any code until the audit is complete.
+
+Audit every page, route, component, utility, data source, search path, comparison path, ranking path, GPU analysis page, and deal checker.
+
+TESTING REQUIREMENTS
+
+Data Integrity
+
+* Verify all 99 GPU records
+* Check for duplicate GPUs
+* Check for incorrect GPU names
+* Check for incorrect release years
+* Check for incorrect VRAM amounts
+* Check for incorrect MSRP values
+* Check for incorrect UK used prices
+* Check for incorrect manufacturers
+* Check for incorrect TDP values
+* Check for missing fields
+* Check for impossible values
+
+Ranking System
+
+* Verify rankings are sorted correctly
+* Verify value scores are consistent
+* Verify no card is clearly misranked
+* Check score progression within generations
+* Check cross-brand consistency
+
+Search
+
+* Test exact matches
+* Test partial matches
+* Test manufacturer searches
+* Test aliases
+* Test typo tolerance
+* Test empty searches
+* Test mobile search behaviour
+
+Compare Tool
+
+* Test low-end vs high-end GPUs
+* Test AMD vs NVIDIA
+* Test NVIDIA vs Intel
+* Test Intel vs AMD
+* Verify winner calculations
+* Verify all displayed specifications
+
+Deal Checker
+
+* Test multiple GPUs
+* Test edge-case prices
+* Test very low prices
+* Test very high prices
+* Verify verdict logic
+* Verify pricing calculations
+
+Navigation
+
+* Verify every route works
+* Verify no broken links
+* Verify no dead-end pages
+* Verify mobile navigation
+* Verify browser back-button behaviour
+* Verify View Analysis always opens at the top of the page
+
+Mobile UX
+
+* Test on narrow mobile widths
+* Test scrolling behaviour
+* Test touch targets
+* Test long GPU names
+* Test dropdowns
+* Test footer behaviour
+
+Performance
+
+* Identify unnecessary re-renders
+* Identify slow searches
+* Identify inefficient code
+* Identify oversized components
+
+Code Quality
+
+* Dead code
+* Unused imports
+* Unused functions
+* Duplicate logic
+* Architecture concerns
+* Maintainability concerns
+
+OUTPUT FORMAT
+
+1. Critical Issues
+2. Major Issues
+3. Minor Issues
+4. Data Accuracy Findings
+5. UX Findings
+6. Performance Findings
+7. Architecture Findings
+8. Recommended Fixes
+9. Production Readiness Score (/100)
+
+Only after presenting the full report may modifications be recommended.
