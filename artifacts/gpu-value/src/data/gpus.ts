@@ -54,13 +54,13 @@ export const ALL_GPUS: GPU[] = [
     score1440p: 99,
     score4K: 99,
     valueScore: 71,
-    verdict: "Avoid",
-    shortVerdict: "Fastest GPU ever made, hard to justify",
+    verdict: "Wait",
+    shortVerdict: "Fastest GPU ever made — impossible to justify the cost",
     summaryLines: [
       "Absolute peak performance in every category — nothing comes close at 4K.",
-      "At £1,600+ in the UK, the price-to-performance ratio is the worst in its generation.",
+      "At £1,600–1,900 in the UK, the price-to-performance ratio is the worst in its generation.",
       "Unless you have specific professional workloads or money is no object, skip it.",
-      "The RTX 5080 delivers ~85% of the performance for half the price.",
+      "The RTX 5080 delivers ~85% of the performance for roughly half the price.",
     ],
     featured: true,
   },
@@ -177,14 +177,14 @@ export const ALL_GPUS: GPU[] = [
     releaseYear: 2024,
     tdpWatts: 190,
     recommendedPSU: 550,
-    score1080p: 87,
-    score1440p: 82,
-    score4K: 70,
-    valueScore: 89,
+    score1080p: 82,
+    score1440p: 76,
+    score4K: 62,
+    valueScore: 87,
     verdict: "Buy",
-    shortVerdict: "Surprise pick for budget 1080p builders",
+    shortVerdict: "Punches well above its weight for 1080p and light 1440p",
     summaryLines: [
-      "Intel's best GPU to date — genuinely competitive with cards costing £80 more.",
+      "Intel's best GPU to date — competes with cards costing £60–80 more at 1080p.",
       "12GB VRAM at this price point is extraordinary and gives it real longevity.",
       "XeSS upscaling is underrated and performs well in supported titles.",
       "Driver stability has improved massively — early adopter concerns are largely resolved.",
@@ -203,15 +203,15 @@ export const ALL_GPUS: GPU[] = [
     releaseYear: 2023,
     tdpWatts: 200,
     recommendedPSU: 650,
-    score1080p: 73,
-    score1440p: 71,
-    score4K: 62,
+    score1080p: 78,
+    score1440p: 76,
+    score4K: 67,
     valueScore: 72,
     verdict: "Wait",
-    shortVerdict: "Efficient 1440p card, but pricing is tight",
+    shortVerdict: "RTX 3080-level performance at 120W less — priced accordingly",
     summaryLines: [
-      "Very efficient 1440p performer — fast, cool, and quiet at just 200W.",
-      "12GB GDDR6X with DLSS 3 support gives it real longevity at 1440p.",
+      "Matches the RTX 3080 in most titles while drawing 120W less — one of the most efficient cards at 1440p.",
+      "12GB GDDR6X with DLSS 3 support gives it excellent longevity at 1440p.",
       "UK used prices of £280-310 make it close to RX 6800 XT territory.",
       "If you prioritise NVIDIA's ecosystem (DLSS, Broadcast), it's justifiable.",
     ],
@@ -455,16 +455,16 @@ export const ALL_GPUS: GPU[] = [
     releaseYear: 2018,
     tdpWatts: 260,
     recommendedPSU: 750,
-    score1080p: 73,
-    score1440p: 71,
-    score4K: 61,
+    score1080p: 70,
+    score1440p: 68,
+    score4K: 57,
     valueScore: 68,
     verdict: "Wait",
     shortVerdict: "Former flagship still performs, but priced wrong",
     summaryLines: [
-      "Still a legitimately capable GPU at 1440p and even handles 4K.",
+      "Still a capable GPU at 1440p — broadly equivalent to the RTX 3070 in most titles.",
       "11GB VRAM avoids the memory wall plaguing other 20-series cards.",
-      "UK used prices of £200-230 put it against much newer RTX 3080 territory.",
+      "UK used prices of £200-230 put it against much newer RTX 3070 Ti territory.",
       "At under £180, it starts making sense — keep checking CEX and eBay UK deals.",
     ],
     featured: false,
@@ -827,8 +827,8 @@ export const ALL_GPUS: GPU[] = [
     name: "RX 6800",
     brand: "AMD",
     msrp: 579,
-    avgUsedUK: 230,
-    cexPrice: 212,
+    avgUsedUK: 175,
+    cexPrice: 148,
     vram: "16GB GDDR6",
     releaseYear: 2020,
     tdpWatts: 250,
@@ -836,14 +836,14 @@ export const ALL_GPUS: GPU[] = [
     score1080p: 71,
     score1440p: 70,
     score4K: 63,
-    valueScore: 76,
+    valueScore: 78,
     verdict: "Buy",
-    shortVerdict: "16GB and high-end 1440p — exceptional used market value",
+    shortVerdict: "16GB at under £180 used — one of the best value 1440p cards",
     summaryLines: [
-      "AMD's mid-gen gem — 16GB VRAM and high-end performance at a compelling price.",
-      "Matches and often beats the RTX 3080 at 1440p while consuming 70W less.",
-      "UK used prices of £215-245 make it outstanding value vs. current-gen alternatives.",
-      "One of the best used market buys in the £220-240 bracket.",
+      "AMD's mid-gen RDNA 2 gem — 16GB VRAM and strong 1440p performance at a fair price.",
+      "Slower than the RX 6800 XT but significantly cheaper at under £180 used.",
+      "UK used prices of £155-195 make it exceptional value for a 1440p focused build.",
+      "Buy if you can find it under £175 — if the 6800 XT is within £20, prefer the XT.",
     ],
     featured: false,
   },
@@ -1142,8 +1142,22 @@ export function getGPUBySlug(slug: string): GPU | undefined {
   return ALL_GPUS.find((g) => g.slug === slug);
 }
 
-export function getUsedGPUBySlug(slug: string): GPU | undefined {
-  return USED_GPUS.find((g) => g.slug === slug);
+/**
+ * Single-point GPU search matcher.
+ * Normalises the query and applies brand aliases ("radeon"→AMD, "geforce"→NVIDIA).
+ * Exported so the rankings page can reuse it without duplicating logic.
+ */
+export function gpuMatchesQuery(g: GPU, rawQuery: string): boolean {
+  const q = rawQuery.toLowerCase().trim().replace(/[-\s]/g, "");
+  if (!q) return true;
+  const name = g.name.toLowerCase().replace(/[-\s]/g, "");
+  const slug = g.slug.replace(/-/g, "");
+  const vram = g.vram.toLowerCase().replace(/\s/g, "");
+  const brand = g.brand.toLowerCase();
+  if (name.includes(q) || brand.includes(q) || slug.includes(q) || vram.includes(q)) return true;
+  if (q === "radeon" && brand === "amd") return true;
+  if (q === "geforce" && brand === "nvidia") return true;
+  return false;
 }
 
 /**
@@ -1151,19 +1165,8 @@ export function getUsedGPUBySlug(slug: string): GPU | undefined {
  * Used by the /gpus rankings page.
  */
 export function searchGPUs(query: string): GPU[] {
-  const q = query.toLowerCase().trim().replace(/[-\s]/g, "");
-  if (!q) return ALL_GPUS;
-  return ALL_GPUS.filter((g) => {
-    const name = g.name.toLowerCase().replace(/[-\s]/g, "");
-    const slug = g.slug.replace(/-/g, "");
-    const vram = g.vram.toLowerCase().replace(/\s/g, "");
-    return (
-      name.includes(q) ||
-      g.brand.toLowerCase().includes(q) ||
-      slug.includes(q) ||
-      vram.includes(q)
-    );
-  });
+  if (!query.trim()) return ALL_GPUS;
+  return ALL_GPUS.filter((g) => gpuMatchesQuery(g, query));
 }
 
 /**
@@ -1171,21 +1174,10 @@ export function searchGPUs(query: string): GPU[] {
  * Used by the homepage search bar.
  */
 export function searchAllGPUs(query: string): SearchResult[] {
-  const q = query.toLowerCase().trim().replace(/[-\s]/g, "");
-  if (!q) return [];
+  if (!query.trim()) return [];
 
   return ALL_GPUS
-    .filter((g) => {
-      const name = g.name.toLowerCase().replace(/[-\s]/g, "");
-      const slug = g.slug.replace(/-/g, "");
-      const vram = g.vram.toLowerCase().replace(/\s/g, "");
-      return (
-        name.includes(q) ||
-        g.brand.toLowerCase().includes(q) ||
-        slug.includes(q) ||
-        vram.includes(q)
-      );
-    })
+    .filter((g) => gpuMatchesQuery(g, query))
     .map((g) => ({
       type: "new" as SearchResultType,
       slug: g.slug,
@@ -1234,7 +1226,7 @@ export function checkDeal(gpu: GPU, askingPrice: number): DealResult {
     recommendation = `This is in line with what the ${gpu.name} typically sells for on the UK used market. Negotiate if you can, but it's not unreasonable.`;
   } else if (percentageDiff <= 20) {
     verdict = "Slightly Overpriced";
-    recommendation = `The seller is asking more than the going rate. Try negotiating down to around £${Math.round(avg * 1.02)} or look for better-priced listings on eBay UK or Facebook Marketplace.`;
+    recommendation = `The seller is asking more than the going rate. Try negotiating to around £${avg} or look for better-priced listings on eBay UK and Facebook Marketplace.`;
   } else {
     verdict = "Avoid";
     recommendation = `Significantly overpriced. The average UK used price is £${avg}. Walk away and wait for a better deal — they come up regularly on Gumtree, eBay UK, and Facebook Marketplace.`;

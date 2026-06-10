@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, Tag } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { searchAllGPUs, type SearchResult } from "@/data/gpus";
 import { useLocation } from "wouter";
@@ -30,11 +30,7 @@ export function Hero() {
   const handleSelect = (result: SearchResult) => {
     setQuery("");
     setOpen(false);
-    if (result.type === "new") {
-      navigate(`/gpu/${result.slug}`);
-    } else {
-      navigate(`/deal-checker?gpu=${result.slug}`);
-    }
+    navigate(`/gpu/${result.slug}`);
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -53,16 +49,10 @@ export function Hero() {
     return "text-red-400";
   };
 
-  const getVerdictBg = (result: SearchResult) => {
-    if (result.type === "used") return "bg-blue-500/20 text-blue-400";
-    if (result.verdict === "Buy") return "bg-green-500/20 text-green-400";
-    if (result.verdict === "Wait") return "bg-yellow-500/20 text-yellow-400";
+  const getVerdictBg = (verdict: SearchResult["verdict"]) => {
+    if (verdict === "Buy") return "bg-green-500/20 text-green-400";
+    if (verdict === "Wait") return "bg-yellow-500/20 text-yellow-400";
     return "bg-red-500/20 text-red-400";
-  };
-
-  const getVerdictLabel = (result: SearchResult) => {
-    if (result.type === "used") return "Used";
-    return result.verdict ?? "";
   };
 
   return (
@@ -140,68 +130,27 @@ export function Hero() {
                       No GPUs found for &ldquo;{query}&rdquo;
                     </div>
                   ) : (
-                    <>
-                      {results.some((r) => r.type === "new") && (
-                        <div className="px-4 pt-3 pb-1">
-                          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
-                            New GPU Analysis
+                    results.map((result) => (
+                      <button
+                        key={result.slug}
+                        type="button"
+                        onClick={() => handleSelect(result)}
+                        className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-white/5 transition-colors text-left"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono font-bold text-foreground truncate">{result.name}</span>
+                          <span className="text-xs text-muted-foreground shrink-0">{result.brand}</span>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0 ml-3">
+                          <span className={`text-sm font-bold tabular-nums ${getScoreColor(result.valueScore)}`}>
+                            {result.valueScore}/100
+                          </span>
+                          <span className={`hidden sm:inline text-xs px-2 py-0.5 rounded-full font-medium ${getVerdictBg(result.verdict)}`}>
+                            {result.verdict}
                           </span>
                         </div>
-                      )}
-                      {results
-                        .filter((r) => r.type === "new")
-                        .map((result) => (
-                          <button
-                            key={result.slug}
-                            type="button"
-                            onClick={() => handleSelect(result)}
-                            className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-white/5 transition-colors text-left"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="font-mono font-bold text-foreground truncate">{result.name}</span>
-                              <span className="text-xs text-muted-foreground shrink-0">{result.brand}</span>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0 ml-3">
-                              <span className={`text-sm font-bold tabular-nums ${getScoreColor(result.valueScore)}`}>
-                                {result.valueScore}/100
-                              </span>
-                              <span className={`hidden sm:inline text-xs px-2 py-0.5 rounded-full font-medium ${getVerdictBg(result)}`}>
-                                {getVerdictLabel(result)}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-
-                      {results.some((r) => r.type === "used") && (
-                        <div className="px-4 pt-3 pb-1 border-t border-white/5">
-                          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
-                            Used Market — Deal Checker
-                          </span>
-                        </div>
-                      )}
-                      {results
-                        .filter((r) => r.type === "used")
-                        .map((result) => (
-                          <button
-                            key={result.slug}
-                            type="button"
-                            onClick={() => handleSelect(result)}
-                            className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-white/5 transition-colors text-left"
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <Tag className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                              <span className="font-mono font-bold text-foreground truncate">{result.name}</span>
-                              <span className="text-xs text-muted-foreground shrink-0">{result.brand}</span>
-                            </div>
-                            <div className="flex items-center gap-2 shrink-0 ml-3">
-                              <span className="text-xs text-muted-foreground">{result.meta}</span>
-                              <span className={`hidden sm:inline text-xs px-2 py-0.5 rounded-full font-medium ${getVerdictBg(result)}`}>
-                                Used
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                    </>
+                      </button>
+                    ))
                   )}
                 </motion.div>
               )}

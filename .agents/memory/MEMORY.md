@@ -1,0 +1,1 @@
+- [GPU platform data conventions](gpu-data-conventions.md) — scoring model, brand aliases, search architecture, and what bugs were fixed in the data audit

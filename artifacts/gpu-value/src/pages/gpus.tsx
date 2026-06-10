@@ -3,7 +3,7 @@ import { useSearch } from "wouter";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { GPUCard } from "@/components/GPUCard";
-import { ALL_GPUS } from "@/data/gpus";
+import { ALL_GPUS, gpuMatchesQuery } from "@/data/gpus";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
@@ -23,13 +23,7 @@ export default function GPUsPage() {
   }, [initialQ]);
 
   const filtered = ALL_GPUS.filter((gpu) => {
-    const q = query.toLowerCase().trim();
-    const matchesSearch =
-      !q ||
-      gpu.name.toLowerCase().includes(q) ||
-      gpu.brand.toLowerCase().includes(q) ||
-      gpu.slug.includes(q) ||
-      gpu.vram.toLowerCase().includes(q);
+    const matchesSearch = !query.trim() || gpuMatchesQuery(gpu, query);
     const matchesBrand = brand === "All" || gpu.brand === brand;
     return matchesSearch && matchesBrand;
   }).sort((a, b) => b.valueScore - a.valueScore);
@@ -114,7 +108,7 @@ export default function GPUsPage() {
                       key={gpu.slug}
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: i * 0.04 }}
+                      transition={{ duration: 0.3, delay: Math.min(i * 0.04, 0.3) }}
                     >
                       <GPUCard
                         slug={gpu.slug}
