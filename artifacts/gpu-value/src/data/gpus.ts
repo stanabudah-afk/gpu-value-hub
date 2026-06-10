@@ -32,6 +32,20 @@ export interface UsedGPU {
   valueScore: number;
 }
 
+export type SearchResultType = "new" | "used";
+
+export interface SearchResult {
+  type: SearchResultType;
+  slug: string;
+  name: string;
+  brand: Brand;
+  valueScore: number;
+  /** Only present for type === "new" */
+  verdict?: Verdict;
+  /** Short label shown in dropdown */
+  meta: string;
+}
+
 export const ALL_GPUS: GPU[] = [
   {
     slug: "rtx-5090",
@@ -255,6 +269,14 @@ export function getGPUBySlug(slug: string): GPU | undefined {
   return ALL_GPUS.find((g) => g.slug === slug);
 }
 
+export function getUsedGPUBySlug(slug: string): UsedGPU | undefined {
+  return USED_GPUS.find((g) => g.slug === slug);
+}
+
+/**
+ * Searches ALL_GPUS only (new/current-gen cards).
+ * Used by the /gpus rankings page.
+ */
 export function searchGPUs(query: string): GPU[] {
   const q = query.toLowerCase().trim();
   if (!q) return ALL_GPUS;
@@ -264,6 +286,54 @@ export function searchGPUs(query: string): GPU[] {
       g.brand.toLowerCase().includes(q) ||
       g.slug.includes(q)
   );
+}
+
+/**
+ * Searches both ALL_GPUS and USED_GPUS and returns typed results.
+ * Used by the homepage search bar so users can find any GPU.
+ */
+export function searchAllGPUs(query: string): SearchResult[] {
+  const q = query.toLowerCase().trim();
+  if (!q) return [];
+
+  const matches: SearchResult[] = [];
+
+  for (const g of ALL_GPUS) {
+    if (
+      g.name.toLowerCase().includes(q) ||
+      g.brand.toLowerCase().includes(q) ||
+      g.slug.includes(q)
+    ) {
+      matches.push({
+        type: "new",
+        slug: g.slug,
+        name: g.name,
+        brand: g.brand,
+        valueScore: g.valueScore,
+        verdict: g.verdict,
+        meta: `$${g.msrp} MSRP`,
+      });
+    }
+  }
+
+  for (const g of USED_GPUS) {
+    if (
+      g.name.toLowerCase().includes(q) ||
+      g.brand.toLowerCase().includes(q) ||
+      g.slug.includes(q)
+    ) {
+      matches.push({
+        type: "used",
+        slug: g.slug,
+        name: g.name,
+        brand: g.brand,
+        valueScore: g.valueScore,
+        meta: `Used · ~£${g.avgUsedUK}`,
+      });
+    }
+  }
+
+  return matches;
 }
 
 export type DealVerdict =
