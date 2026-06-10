@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import GPUsPage from "@/pages/gpus";
 import GPUAnalysis from "@/pages/gpu-analysis";
 import DealChecker from "@/pages/deal-checker";
+import ComparePage from "@/pages/compare";
 import AboutPage from "@/pages/about";
 
 const queryClient = new QueryClient();
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/gpus" component={GPUsPage} />
       <Route path="/gpu/:slug" component={GPUAnalysis} />
       <Route path="/deal-checker" component={DealChecker} />
+      <Route path="/compare" component={ComparePage} />
       <Route path="/about" component={AboutPage} />
       <Route component={NotFound} />
     </Switch>

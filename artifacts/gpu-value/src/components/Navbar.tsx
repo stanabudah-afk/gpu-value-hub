@@ -19,6 +19,7 @@ export function Navbar() {
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "GPUs", href: "/gpus" },
+    { label: "Compare", href: "/compare" },
     { label: "Deal Checker", href: "/deal-checker" },
     { label: "About", href: "/about" },
   ];
