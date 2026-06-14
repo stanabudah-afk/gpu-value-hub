@@ -1,0 +1,4 @@
+[build]
+  base = "."
+  command = "pnpm --filter @workspace/gpu-value run build"
+  publish = "artifacts/gpu-value/dist/public"
